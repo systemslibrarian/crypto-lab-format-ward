@@ -103,6 +103,13 @@ function powBigInt(base: bigint, exp: number): bigint {
   return out;
 }
 
+// The largest v-digit numeral is radix^v - 1. Count pairs of hex digits
+// so exact powers of two and values near a byte boundary use the right width.
+function rightHalfByteLength(radix: number, digits: number): number {
+  const maxValue = BigInt(radix) ** BigInt(digits) - 1n;
+  return Math.ceil(maxValue.toString(16).length / 2);
+}
+
 function numRadix(symbols: SymbolArray, radix: number): bigint {
   const r = BigInt(radix);
   let out = 0n;
@@ -214,7 +221,7 @@ function assertMinimumDomain(radix: number, n: number): void {
 }
 
 function validateDomain(radix: number, values: SymbolArray): void {
-  if (radix < 2 || radix > 65536) {
+  if (!Number.isInteger(radix) || radix < 2 || radix > 65536) {
     throw new Error("Radix must be in [2, 65536].");
   }
   for (const d of values) {
@@ -284,7 +291,7 @@ export async function ff1Encrypt(
 
   const u = Math.floor(n / 2);
   const v = n - u;
-  const b = Math.ceil(Math.ceil(v * Math.log2(radix)) / 8);
+  const b = rightHalfByteLength(radix, v);
   const d = 4 * Math.ceil(b / 4) + 4;
   const p = buildP(radix, n, u, tweak.length);
 
@@ -344,7 +351,7 @@ export async function ff1EncryptTraced(
 
   const u = Math.floor(n / 2);
   const v = n - u;
-  const b = Math.ceil(Math.ceil(v * Math.log2(radix)) / 8);
+  const b = rightHalfByteLength(radix, v);
   const d = 4 * Math.ceil(b / 4) + 4;
   const p = buildP(radix, n, u, tweak.length);
 
@@ -403,7 +410,7 @@ export async function ff1Decrypt(
 
   const u = Math.floor(n / 2);
   const v = n - u;
-  const b = Math.ceil(Math.ceil(v * Math.log2(radix)) / 8);
+  const b = rightHalfByteLength(radix, v);
   const d = 4 * Math.ceil(b / 4) + 4;
   const p = buildP(radix, n, u, tweak.length);
 

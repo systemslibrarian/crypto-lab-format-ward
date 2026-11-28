@@ -50,7 +50,7 @@ An inline glossary near the top of the page defines radix, tweak, domain, Feiste
 | Feb 2019 | SP 800-38G Rev. 1, initial public draft | Cuts FF3's tweak from 64 to 56 bits and renames it **FF3-1**, responding to Durak-Vaudenay. FF3-1 has therefore only ever existed inside a draft. |
 | Feb 2025 | [SP 800-38G Rev. 1, 2nd public draft](https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd) — **current** | **Removes FF3 and FF3-1.** NIST: "The encryption method FF3 is no longer specified", because "Beyne described a weakness in the tweak schedule that affected both FF3 and FF3-1 but not FF1." Abstract now reads "This recommendation specifies the FF1 method" — singular. Also makes radix^minlen >= 1,000,000 a *requirement*, and disallows both the inverse AES cipher function and floating-point arithmetic. Comments closed 4 April 2025. |
 
-Because Rev. 1 is still a draft, FF3 is simultaneously "in the current standard" and "known broken" — which is exactly why this demo states the status rather than implying the standard settles it. This code enforces the Rev. 1 floor (10^6), not the retired 100.
+Because Rev. 1 is still a draft, FF3 is simultaneously "in the current standard" and "known broken" — which is exactly why this demo states the status rather than implying the standard settles it. This code enforces the proposed minimum of one million possible values. Meeting that parameter floor alone gives no security guarantee for a use case. FF3-1 also limits each half to a 96-bit numeral, so at radix 10 its maximum input is 56 digits.
 
 The cryptanalysis, with what each paper actually claims:
 

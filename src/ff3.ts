@@ -126,7 +126,18 @@ async function aesEncryptFirstBlock(key: CryptoKey, iv: Uint8Array, block: Uint8
  * Hoang-Tessaro-Trieu. Math.pow loses precision / overflows to Infinity for
  * large n, so the check is done with BigInt.
  */
-function assertMinimumDomainFf3(radix: number, n: number): void {
+function validateFf3DomainSize(radix: number, n: number): void {
+  if (!Number.isInteger(radix) || radix < 2 || radix > 65536) {
+    throw new Error("Radix must be an integer in [2, 65536].");
+  }
+  const base = BigInt(radix);
+  const limit = 1n << 96n;
+  let maxHalfLength = 0;
+  for (let size = base; size <= limit; size *= base) maxHalfLength++;
+  if (n > 2 * maxHalfLength) {
+    throw new Error(`FF3-1 accepts at most ${2 * maxHalfLength} symbols at radix ${radix}.`);
+  }
+
   if (powBigInt(BigInt(radix), n) < MIN_DOMAIN_SIZE) {
     throw new Error(
       `Domain too small: ${radix}^${n} is below the Draft SP 800-38G Rev. 1 ` +
@@ -196,7 +207,7 @@ export async function ff3_1Encrypt(
   plaintext: SymbolArray,
   tweak56: Uint8Array<ArrayBufferLike>
 ): Promise<SymbolArray> {
-  assertMinimumDomainFf3(radix, plaintext.length);
+  validateFf3DomainSize(radix, plaintext.length);
   return ff3_1EncryptUnchecked(key, radix, plaintext, tweak56);
 }
 
@@ -252,7 +263,7 @@ export async function ff3_1Decrypt(
   if (n < 2) {
     throw new Error("FF3-1 requires at least 2 symbols.");
   }
-  assertMinimumDomainFf3(radix, n);
+  validateFf3DomainSize(radix, n);
 
   const { tl, tr } = splitTweak56(tweak56);
   const u = Math.ceil(n / 2);

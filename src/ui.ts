@@ -1185,7 +1185,7 @@ function template(): string {
                 <tr><th scope="col">Algorithm</th><th scope="col">Status</th><th scope="col">Security note</th></tr>
               </thead>
               <tbody>
-                <tr><td>FF1</td><td>Specified — the only one left</td><td>No known practical attack at radix<sup>minlen</sup> &ge; 10<sup>6</sup>. Below that floor, Hoang&ndash;Tessaro&ndash;Trieu (2018) applies to FF1 too.</td></tr>
+                <tr><td>FF1</td><td>Specified — the only one left</td><td>The 10<sup>6</sup> minimum is a parameter floor. Meeting it does not establish that a particular use is secure. Below that floor, Hoang&ndash;Tessaro&ndash;Trieu (2018) applies to FF1 too.</td></tr>
                 <tr><td>FF3</td><td>Broken; removed from Rev. 1</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
                 <tr><td>FF3-1</td><td>Broken; removed from Rev. 1</td><td>Linear attack on the alternating tweak schedule: a 10<sup>6</sup> domain (Feistel half N = 1000) distinguished with advantage &ge; 1/10 in about 2<sup>23</sup> queries (Beyne, 2021).</td></tr>
               </tbody>

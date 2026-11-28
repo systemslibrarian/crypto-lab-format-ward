@@ -32,3 +32,8 @@ test('custom alphabet counts emoji as symbols and the card panel rejects letters
   await page.locator('#cc-run').click();
   await expect(page.locator('#cc-ff1-out')).toHaveText('—');
 });
+
+test('the comparison describes the domain minimum as a parameter floor', async ({ page }) => {
+  await page.goto('.');
+  await expect(page.getByText('Meeting it does not establish that a particular use is secure.', { exact: false })).toBeAttached();
+});

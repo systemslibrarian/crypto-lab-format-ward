@@ -321,3 +321,29 @@ describe("student input encodings", () => {
     }
   });
 });
+
+describe("format domain boundaries", () => {
+  it("enforces both ends of the FF3-1 maximum for decimal and binary inputs", async () => {
+    const key = await importFf3KeyFromHex("00".repeat(32));
+    const tweak = new Uint8Array(7);
+    for (const [radix, max] of [[10, 56], [2, 192], [65536, 12]]) {
+      const plain = Array<number>(max).fill(radix - 1);
+      const cipher = await ff3_1Encrypt(key, radix, plain, tweak);
+      expect(await ff3_1Decrypt(key, radix, cipher, tweak)).toEqual(plain);
+      await expect(ff3_1Encrypt(key, radix, [...plain, 0], tweak)).rejects.toThrow(`at most ${max}`);
+      await expect(ff3_1Decrypt(key, radix, [...cipher, 0], tweak)).rejects.toThrow(`at most ${max}`);
+    }
+  });
+
+  it("uses the exact byte width on both sides of power-of-two boundaries", async () => {
+    const key = await importAesKeyFromHex("00".repeat(32));
+    const tweak = new Uint8Array();
+    for (const [radix, length, bytes] of [[16, 8, 2], [16, 9, 3], [256, 6, 3], [257, 6, 4]]) {
+      const plain = Array<number>(length).fill(radix - 1);
+      const traced = await ff1EncryptTraced(key, radix, plain, tweak);
+      expect(traced.params.b).toBe(bytes);
+      const cipher = await ff1Encrypt(key, radix, plain, tweak);
+      expect(await ff1Decrypt(key, radix, cipher, tweak)).toEqual(plain);
+    }
+  });
+});
