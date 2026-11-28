@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '41050d627b0738e089307a98521730a961880b89' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b9b1ad33a35e309efc00e7a740d175681b02f318' }}
 
 jobs:
   build:
@@ -31,7 +31,7 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = 'ea734a1f05a017fc8c035a42337fa5e750a2f905'
+          test "$(git rev-parse HEAD^)" = 'acb32cdbf118f74551a3f8ea0ad3bd361c87e70d'
           git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml'
       - uses: actions/setup-node@v7
         with:
@@ -40,7 +40,7 @@ jobs:
       - run: npx tsc --noEmit
       - name: Test the reviewed lesson correction
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/fpe.test.ts -t "student input encodings|sample vectors|round-trip properties|input validation"
+        run: npx --no-install vitest run src/fpe.test.ts -t "format domain boundaries|student input encodings|sample vectors|round-trip properties|input validation"
       - name: Run the standard test suite
         if: env.REVIEWED_FIX != 'true'
         run: npm test --if-present
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '03b995429959909f495389c799d3aa595497ed27d24e22845f9a9da421e3de56'
+          test "${actual%% *}" = '4e1f8a7c52d4fb46e80fbcb56b3c379a6f635e0893b2d9c6832a31326683c5b0'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
