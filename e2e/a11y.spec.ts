@@ -142,7 +142,7 @@ const STATES: State[] = [
   },
   {
     // The start-here refusal: malformed input, error status, and both badges
-    // knocked back to their pending/danger rendering.
+    // knocked back to their pending rendering.
     label: 'start here / rejected input',
     drive: async (page) => {
       await page.locator('#start-plain').fill('123');
@@ -150,8 +150,8 @@ const STATES: State[] = [
       await expect(page.locator('#start-status')).toHaveText(
         'Enter exactly 16 digits (spaces are ignored).',
       );
-      await expect(page.locator('#start-shape-badge')).toHaveClass(/shape-bad/);
-      await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-bad/);
+      await expect(page.locator('#start-shape-badge')).toHaveClass(/shape-idle/);
+      await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
     },
   },
   {
