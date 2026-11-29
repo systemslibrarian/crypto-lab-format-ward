@@ -36,6 +36,7 @@ test('feasibility numbers are computed and flag sub-floor domains', async ({ pag
   // 4-digit domain (10,000) is below the NIST 10^6 floor.
   await page.locator('#attack-length').selectOption('4');
   await expect(page.locator('#feas-codebook')).toContainText(/10,000 queries/);
+  await expect(page.locator('#feas-codebook')).toContainText(/within this demo's 100,000-query run budget/);
   await expect(page.locator('#feas-floor')).toContainText(/NO/);
   await expect(page.locator('#feas-beyne')).toContainText(/2\^23|8,388,608/);
 });

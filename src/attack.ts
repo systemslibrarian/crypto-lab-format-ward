@@ -4,15 +4,14 @@
  * Honest scope, stated plainly on the page: the *specific* Beyne
  * cryptanalysis of FF3-1's tweak schedule is a statistical attack needing
  * on the order of 2^23 (~8 million) chosen queries — hours of AES even natively,
- * far out of browser reach, so it is cited, not run. What IS browser-feasible,
- * and what those attacks reduce the cipher to on realistic field sizes, is
- * SMALL-DOMAIN CODEBOOK RECOVERY: with oracle access to FF3-1 under a fixed
+ * far out of browser reach, so it is cited, not run. What IS run here is a
+ * separate generic SMALL-DOMAIN CODEBOOK RECOVERY: with oracle access to FF3-1 under a fixed
  * (secret) key and tweak, an attacker who never learns the key enumerates the
  * whole domain, builds the plaintext→ciphertext table, and inverts any target
- * ciphertext. This is exactly the weakness FF3-1's own minimum-domain guard was
- * raised to a hard requirement to prevent (SP 800-38G Rev. 1, following
- * Durak–Vaudenay and Hoang–Tessaro–Trieu). Every value below is computed with
- * the real FF3-1 primitive; nothing is hardcoded.
+ * ciphertext. The draft's one-million-value rule is a conformance floor, not a
+ * proof that enumeration or other attacks become infeasible at that point;
+ * oracle and guessing limits remain part of the security boundary. Every value
+ * below is computed with the real FF3-1 primitive; nothing is hardcoded.
  */
 
 import {
@@ -24,6 +23,8 @@ import {
 import { ff3_1EncryptUnchecked } from "./ff3";
 
 const NIST_MIN_DOMAIN = 1_000_000; // SP 800-38G Rev. 1 requirement (10^6)
+/** A responsiveness budget for this browser exhibit, not a cryptographic threshold. */
+const DEMO_QUERY_BUDGET = 100_000;
 // ~8.4M, Beyne CRYPTO 2021 distinguisher at Feistel half-size N = 1000, i.e. a
 // domain of N^2 = 10^6 — the same 10^6 as NIST_MIN_DOMAIN above, not 1,000.
 const BEYNE_QUERIES = 2 ** 23;
@@ -116,8 +117,10 @@ export interface Feasibility {
   domainSize: number;
   /** codebook recovery query cost = domain size */
   codebookQueries: number;
-  /** is a full codebook browser-feasible (well under the 10^6 floor)? */
-  codebookFeasible: boolean;
+  /** does full enumeration fit this page's explicit teaching-run budget? */
+  codebookWithinDemoBudget: boolean;
+  /** responsiveness budget for the browser exhibit, not a security boundary */
+  demoQueryBudget: number;
   /** the NIST Rev. 1 minimum domain requirement */
   nistFloor: number;
   meetsNistFloor: boolean;
@@ -137,7 +140,8 @@ export function feasibility(radix: number, length: number): Feasibility {
     length,
     domainSize,
     codebookQueries: domainSize,
-    codebookFeasible: domainSize < NIST_MIN_DOMAIN,
+    codebookWithinDemoBudget: domainSize <= DEMO_QUERY_BUDGET,
+    demoQueryBudget: DEMO_QUERY_BUDGET,
     nistFloor: NIST_MIN_DOMAIN,
     meetsNistFloor: domainSize >= NIST_MIN_DOMAIN,
     beyneQueries: BEYNE_QUERIES,

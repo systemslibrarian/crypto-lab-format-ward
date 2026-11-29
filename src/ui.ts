@@ -914,10 +914,11 @@ function template(): string {
         10<sup>9</sup> values, about 30 bits. Three consequences follow, and together they are why this family keeps
         breaking:</p>
         <ul class="scope-why">
-          <li><strong>The codebook is finite and often reachable.</strong> Security cannot rest on the domain being
+          <li><strong>The codebook is finite and can be reachable.</strong> Security cannot rest on the domain being
           large, because it is not. An attacker with oracle access to a 5-digit field enumerates all 100,000 values
-          and is done — no cryptanalysis required. That is why Rev. 1 promotes the 10<sup>6</sup> floor from advice
-          to a rule, and why the domain calculator below refuses parameters under it.</li>
+          and is done — no cryptanalysis required. Rev. 1 promotes the 10<sup>6</sup> floor from advice to a rule,
+          but the 2016 recommendation also says to limit attacker guesses. The floor is a minimum parameter rule,
+          not a proof that every larger domain defeats enumeration or other attacks.</li>
           <li><strong>Feistel rounds are weak when the halves are tiny.</strong> A Feistel network's security
           argument (Luby&ndash;Rackoff and its successors) is asymptotic in the half-width. Split a 6-digit value and
           each half carries about 10 bits, so the round function is a pseudorandom function on a 1000-element set.
@@ -940,15 +941,18 @@ function template(): string {
           ChaCha20-Poly1305 gives confidentiality <em>and</em> integrity, which no FPE mode provides. Most production
           FPE deployments exist to avoid a column migration, not because FPE was the better primitive.</li>
           <li><strong>If you need stable tokens for joins or lookups, use a tokenization vault.</strong> Generate a
-          random token, store the token-to-value mapping encrypted, hand out the token. It preserves any format you
-          like, leaks nothing beyond equality, and has no cryptanalysis to track. This is what most
+          random token, store the token-to-value mapping encrypted, hand out the token. A stable token still reveals
+          equality, and security shifts to the vault and its access controls, but a fixed token format can avoid leaking
+          the source field's shape. This is what most
           "format-preserving" requirements actually want.</li>
           <li><strong>If you need determinism without a vault, use a deterministic AEAD such as AES-SIV</strong>
           (RFC 5297). It still leaks equality — inherent to determinism — but it is not a small-domain construction,
           so it inherits none of the problems above.</li>
-          <li><strong>If the format genuinely cannot change, use FF1</strong>, with a domain of at least
-          10<sup>6</sup> and a real per-record tweak. FF1 is the only method Rev. 1 still specifies, and no practical
-          attack is known within those bounds. Do not put FF3 or FF3-1 in anything new.</li>
+          <li><strong>If the format genuinely cannot change, evaluate FF1</strong>, with a domain of at least
+          10<sup>6</sup>, distinct per-instance tweaks where the application permits them, and explicit limits on guesses
+          and oracle access. FF1 is the only method the 2025 Rev. 1 draft retains. Clearing its parameter floor is
+          necessary for conformance to that draft; it does not certify a deployment secure. Do not put FF3 or FF3-1
+          in anything new.</li>
         </ul>
       </section>
 
@@ -962,13 +966,19 @@ function template(): string {
           plaintext&rarr;ciphertext codebook, and reads off the secret. No key, no cryptanalysis.
         </p>
         <p class="hint">
-          <strong>Honest scale.</strong> The <em>specific</em> Beyne
-          cryptanalysis of FF3-1's tweak schedule needs ~2<sup>23</sup> (≈8 million) chosen queries —
-          hours of AES, out of browser reach, so it is cited, not run. Codebook recovery is what
-          those attacks reduce the cipher to on realistic field sizes, and it is exactly what the
-          <em>≥10<sup>6</sup></em> minimum-domain requirement exists to stop. Everything below uses
-          the real FF3-1 primitive; nothing is hardcoded.
+          <strong>Honest scale and model.</strong> The <em>specific</em> Beyne
+          cryptanalysis of FF3-1's alternating tweak schedule needs selected families of tweaks and about
+          2<sup>23</sup> (≈8 million) chosen queries for its six-digit distinguisher — hours of AES, out of browser
+          reach, so it is cited, not run. The runnable exhibit below is a separate generic, fixed-tweak codebook
+          attack. This page caps that teaching run at 100,000 possible inputs. The draft's
+          <em>≥10<sup>6</sup></em> rule is a parameter floor, not a claim that one million queries are universally
+          infeasible. Everything below uses the real FF3-1 primitive; nothing is hardcoded.
         </p>
+        <p id="htt-boundary" class="hint"><strong>Hoang–Tessaro–Trieu boundary.</strong> Their FF1/FF3 result is a
+          parameter-dependent, multi-target known-plaintext message-recovery attack using ciphertexts under many known
+          tweaks; its most feasible concrete examples use tiny domains such as 8-bit strings or two decimal digits.
+          It is not the fixed-tweak enumeration run here, and it does not establish one million as a sharp security
+          threshold. NIST's final 2016 guidance separately recommends limiting the guesses an attacker can make.</p>
         <div class="field">
           <label for="attack-length">Domain: number of decimal digits (radix 10)</label>
           <select id="attack-length">
@@ -1185,7 +1195,7 @@ function template(): string {
                 <tr><th scope="col">Algorithm</th><th scope="col">Status</th><th scope="col">Security note</th></tr>
               </thead>
               <tbody>
-                <tr><td>FF1</td><td>Specified — the only one left</td><td>The 10<sup>6</sup> minimum is a parameter floor. Meeting it does not establish that a particular use is secure. Below that floor, Hoang&ndash;Tessaro&ndash;Trieu (2018) applies to FF1 too.</td></tr>
+                <tr><td>FF1</td><td>Retained by the 2025 Rev. 1 draft</td><td>The 10<sup>6</sup> minimum is a parameter floor, not a security guarantee. Hoang&ndash;Tessaro&ndash;Trieu analyze parameter-dependent, multi-target known-plaintext recovery under many known tweaks; their paper does not classify every domain on either side of that floor.</td></tr>
                 <tr><td>FF3</td><td>Broken; removed from Rev. 1</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
                 <tr><td>FF3-1</td><td>Broken; removed from Rev. 1</td><td>Linear attack on the alternating tweak schedule: a 10<sup>6</sup> domain (Feistel half N = 1000) distinguished with advantage &ge; 1/10 in about 2<sup>23</sup> queries (Beyne, 2021).</td></tr>
               </tbody>
@@ -1411,7 +1421,10 @@ function template(): string {
 function renderFeasibility(length: number): void {
   const f = feasibility(10, length);
   const nf = new Intl.NumberFormat("en-US");
-  setText("feas-codebook", `${nf.format(f.codebookQueries)} queries — ${f.codebookFeasible ? "browser-feasible" : "infeasible in a browser"}`);
+  setText(
+    "feas-codebook",
+    `${nf.format(f.codebookQueries)} queries — ${f.codebookWithinDemoBudget ? "within" : "outside"} this demo's ${nf.format(f.demoQueryBudget)}-query run budget`,
+  );
   setText(
     "feas-floor",
     f.meetsNistFloor
@@ -1447,7 +1460,7 @@ function wireCodebookAttack(): void {
           verdict.className = "attack-verdict leaked";
           verdict.setAttribute("data-verdict", "recovered");
           verdict.textContent =
-            "BROKEN — the secret plaintext was recovered with no key, purely by enumerating the domain. This is why small-domain FPE is unsafe and why the 10^6 floor is a hard requirement.";
+            "BROKEN IN THIS MODEL — the secret plaintext was recovered with no key by fixed-tweak oracle enumeration. The 10^6 rule is a minimum parameter floor, not a sharp security threshold; limiting oracle access and guesses still matters.";
         } else {
           verdict.className = "attack-verdict";
           verdict.setAttribute("data-verdict", "failed");

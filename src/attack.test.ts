@@ -6,8 +6,8 @@
  *    EXACTLY, with no key, in at most domainSize oracle queries;
  *  - the recovery is real: it depends on the actual FF3-1 permutation, so a
  *    ciphertext from a DIFFERENT key is not found in the codebook (failure path);
- *  - the feasibility numbers are computed, and the NIST 10^6 floor is exactly
- *    the boundary between "codebook feasible" and "not".
+ *  - the teaching-run budget and the NIST 10^6 parameter floor are computed
+ *    independently; neither is presented as a cryptographic threshold.
  */
 
 import { webcrypto } from "node:crypto";
@@ -90,16 +90,21 @@ describe("small-domain codebook recovery", () => {
     expect(found).not.toBe("4242");
   });
 
-  it("computes feasibility; the 10^6 floor is the feasible/infeasible boundary", () => {
+  it("separates the demo query budget from the 10^6 standards floor", () => {
     const small = feasibility(10, 4); // 10^4
     expect(small.domainSize).toBe(10_000);
-    expect(small.codebookFeasible).toBe(true);
+    expect(small.codebookWithinDemoBudget).toBe(true);
+    expect(small.demoQueryBudget).toBe(100_000);
     expect(small.meetsNistFloor).toBe(false);
+
+    const demoLimit = feasibility(10, 5); // 10^5, this page's explicit cap
+    expect(demoLimit.codebookWithinDemoBudget).toBe(true);
+    expect(demoLimit.meetsNistFloor).toBe(false);
 
     const atFloor = feasibility(10, 6); // 10^6, exactly the floor
     expect(atFloor.domainSize).toBe(1_000_000);
     expect(atFloor.meetsNistFloor).toBe(true);
-    expect(atFloor.codebookFeasible).toBe(false);
+    expect(atFloor.codebookWithinDemoBudget).toBe(false);
 
     expect(small.beyneQueries).toBe(2 ** 23);
   });

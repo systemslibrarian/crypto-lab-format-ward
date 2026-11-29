@@ -35,5 +35,14 @@ test('custom alphabet counts emoji as symbols and the card panel rejects letters
 
 test('the comparison describes the domain minimum as a parameter floor', async ({ page }) => {
   await page.goto('.');
-  await expect(page.getByText('Meeting it does not establish that a particular use is secure.', { exact: false })).toBeAttached();
+  await expect(page.getByText('minimum is a parameter floor, not a security guarantee.', { exact: false })).toBeAttached();
+});
+
+test('the paper attack and browser codebook keep distinct models', async ({ page }) => {
+  await page.goto('./#attack-heading');
+  const boundary = page.locator('#htt-boundary');
+  for (const text of ['multi-target known-plaintext', 'many known tweaks', '8-bit strings', 'two decimal digits', 'not the fixed-tweak enumeration', 'not establish one million as a sharp security threshold', 'limiting the guesses']) {
+    await expect(boundary).toContainText(text);
+  }
+  await expect(page.getByText("within this demo's 100,000-query run budget", { exact: false })).toBeAttached();
 });
