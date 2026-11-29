@@ -280,11 +280,68 @@ function wirePanel1(): void {
   });
 }
 
+/**
+ * Wire a panel's run button so that editing any of its inputs retires the
+ * previous result instead of leaving it on screen beside the new input.
+ *
+ * `wireStartHere` already does this by hand with a revision counter. These
+ * panels had no such guard: after a successful run, changing an input left the
+ * old ciphertext, the old round-trip value, the old symbol count and "Done." in
+ * place, so the page showed a result that did not belong to the input next to
+ * it. The same counter also stops a slower earlier run from repainting over a
+ * newer one, and clearing on entry means a failed run no longer leaves the
+ * previous run's outputs standing under an error message.
+ */
+function wireRevisionedRun(opts: {
+  buttonId: string;
+  statusId: string;
+  outputIds: readonly string[];
+  inputIds: readonly string[];
+  /**
+   * The empty marker these outputs ship in the markup, so a cleared panel is
+   * byte-identical to a panel nobody has run yet. Panels 2-4 use an ASCII
+   * hyphen; Start Here uses an em dash.
+   */
+  placeholder?: string;
+  run: (isCurrent: () => boolean) => Promise<void>;
+}): void {
+  const { buttonId, statusId, outputIds, inputIds, placeholder = "-", run } = opts;
+  let revision = 0;
+  const clearOutputs = (): void => {
+    for (const id of outputIds) setText(id, placeholder);
+  };
+  document.getElementById(buttonId)?.addEventListener("click", () => {
+    void (async (): Promise<void> => {
+      const current = ++revision;
+      clearOutputs();
+      disableButton(buttonId);
+      setText(statusId, "Running...");
+      try {
+        await run(() => current === revision);
+      } finally {
+        if (current === revision) enableButton(buttonId);
+      }
+    })();
+  });
+  for (const id of inputIds) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.addEventListener(field.tagName === "SELECT" ? "change" : "input", () => {
+      revision += 1;
+      clearOutputs();
+      enableButton(buttonId);
+      setText(statusId, "Input changed. Run again to refresh these values.");
+    });
+  }
+}
+
 function wirePanel2(): void {
-  const button = document.getElementById("mask-run") as HTMLButtonElement | null;
-  button?.addEventListener("click", async () => {
-    disableButton("mask-run");
-    setText("mask-status", "Running...");
+  wireRevisionedRun({
+    buttonId: "mask-run",
+    statusId: "mask-status",
+    outputIds: ["mask-mask", "mask-out", "mask-back"],
+    inputIds: ["mask-plain", "mask-format", "mask-key", "mask-tweak"],
+    run: async (isCurrent) => {
     try {
       const format = (document.getElementById("mask-format") as HTMLSelectElement).value as MaskedFormat;
       const parsed = parseMaskedFormat(getInputValue("mask-plain"), format);
@@ -296,23 +353,26 @@ function wirePanel2(): void {
       const decryptedDigits = await ff1Decrypt(key, 10, encryptedDigits, tweak);
       const restored = mergeMaskedDigits(parsed.normalized, parsed.digitIndexes, fromDigitSymbols(decryptedDigits));
 
+      if (!isCurrent()) return;
       setText("mask-mask", parsed.mask);
       setText("mask-out", cipher);
       setText("mask-back", restored);
       setText("mask-status", "Done.");
     } catch (error) {
+      if (!isCurrent()) return;
       setText("mask-status", (error as Error).message);
-    } finally {
-      enableButton("mask-run");
+    }
     }
   });
 }
 
 function wirePanel3(): void {
-  const button = document.getElementById("cmp-run") as HTMLButtonElement | null;
-  button?.addEventListener("click", async () => {
-    disableButton("cmp-run");
-    setText("cmp-status", "Running...");
+  wireRevisionedRun({
+    buttonId: "cmp-run",
+    statusId: "cmp-status",
+    outputIds: ["cmp-ff1-out", "cmp-ff3-out", "cmp-ff1-time", "cmp-ff3-time"],
+    inputIds: ["cmp-plain", "cmp-key", "cmp-ff1-tweak", "cmp-ff3-tweak"],
+    run: async (isCurrent) => {
     try {
       const plain = getInputValue("cmp-plain").trim();
       if (!/^\d+$/.test(plain)) {
@@ -332,24 +392,27 @@ function wirePanel3(): void {
       const ff31Cipher = await ff3_1Encrypt(ff3Key, 10, pt, ff31Tweak);
       const ff31Ms = performance.now() - ff31Start;
 
+      if (!isCurrent()) return;
       setText("cmp-ff1-out", fromDigitSymbols(ff1Cipher));
       setText("cmp-ff3-out", fromDigitSymbols(ff31Cipher));
       setText("cmp-ff1-time", `${ff1Ms.toFixed(2)} ms`);
       setText("cmp-ff3-time", `${ff31Ms.toFixed(2)} ms`);
       setText("cmp-status", "Done.");
     } catch (error) {
+      if (!isCurrent()) return;
       setText("cmp-status", (error as Error).message);
-    } finally {
-      enableButton("cmp-run");
+    }
     }
   });
 }
 
 function wirePanel4(): void {
-  const button = document.getElementById("custom-run") as HTMLButtonElement | null;
-  button?.addEventListener("click", async () => {
-    disableButton("custom-run");
-    setText("custom-status", "Running...");
+  wireRevisionedRun({
+    buttonId: "custom-run",
+    statusId: "custom-status",
+    outputIds: ["custom-out", "custom-back", "custom-len"],
+    inputIds: ["custom-alphabet", "custom-plain", "custom-key", "custom-tweak"],
+    run: async (isCurrent) => {
     try {
       const alphabet = getInputValue("custom-alphabet");
       const radix = validateCustomAlphabet(alphabet);
@@ -362,15 +425,15 @@ function wirePanel4(): void {
       const cipher = await ff1Encrypt(key, radix, symbols, tweak);
       const back = await ff1Decrypt(key, radix, cipher, tweak);
 
+      if (!isCurrent()) return;
       setText("custom-out", symbolsToString(cipher, alphabet));
       setText("custom-back", symbolsToString(back, alphabet));
       setText("custom-len", `${symbols.length}`);
       setText("custom-status", "Done.");
     } catch (error) {
-      for (const id of ["custom-out", "custom-back", "custom-len"]) setText(id, "—");
+      if (!isCurrent()) return;
       setText("custom-status", (error as Error).message);
-    } finally {
-      enableButton("custom-run");
+    }
     }
   });
 }
@@ -834,7 +897,7 @@ function template(): string {
         <header class="cl-hero">
           <div class="cl-hero-main">
             <h1 class="cl-hero-title">Format Ward</h1>
-            <p class="cl-hero-sub">Format-Preserving Encryption · FF1 (NIST SP 800-38G) · FF3-1 (withdrawn)</p>
+            <p class="cl-hero-sub">Format-Preserving Encryption · FF1 (NIST SP 800-38G) · FF3-1 (draft only, now dropped)</p>
             <p class="cl-hero-desc">Encrypt a value through an AES-driven Feistel network and watch the ciphertext keep the exact length and character set of the plaintext, round by round — then see why NIST is removing half of what is on this page.</p>
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
@@ -852,9 +915,9 @@ function template(): string {
       </div>
 
       <section class="scope" aria-labelledby="scope-heading">
-        <h2 id="scope-heading">Scope — FF3-1 is being withdrawn, and that is the lesson</h2>
-        <p class="scope-lede">This page is <strong>not</strong> a recommendation to deploy FF3-1. NIST is removing it
-        from the standard. The demo keeps FF3-1 running so you can see the construction that broke sitting next to the
+        <h2 id="scope-heading">Scope — FF3-1 never reached a final standard, and that is the lesson</h2>
+        <p class="scope-lede">This page is <strong>not</strong> a recommendation to deploy FF3-1. NIST is dropping it
+        from the draft revision that proposed it; it was never published in a final standard. The demo keeps FF3-1 running so you can see the construction that broke sitting next to the
         one that did not — which teaches far more about small-domain ciphers than a working example alone would.</p>
 
         <ol class="scope-timeline">
@@ -1325,7 +1388,7 @@ function template(): string {
 
       <section class="panel fail-lab" aria-labelledby="fail-heading">
         <h2 id="fail-heading">Failure Lab — Why FPE Still Leaks</h2>
-        <p class="callout">FPE preserves shape, not confidentiality of frequency. These three demos show <em>what</em> leaks, <em>how much</em> a tweak helps, and <em>when</em> the domain is too small to call this encryption at all.</p>
+        <p class="callout">FPE preserves shape, not confidentiality of frequency. These three demos show <em>what</em> leaks, <em>how much</em> a tweak helps, and <em>when</em> the domain falls below the draft SP 800-38G Rev. 1 floor of radix<sup>minlen</sup> &ge; 1,000,000 that this lab refuses.</p>
 
         <div class="field">
           <label for="fail-key">Shared AES-256 Key (hex)</label>
