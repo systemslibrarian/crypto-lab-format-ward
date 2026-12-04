@@ -50,45 +50,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm ci
+      - run: npm install
       - run: npx tsc --noEmit
-      - name: Confirm this reviewed source and release
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git rev-parse HEAD^)" = 'b5e790725bfb902c0d0cd0388eaa8359b56b2bf0'
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '23101c273d253741bc46508a894383fd02ac5d6be51ef45423318293ee4517ab'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
-
       - name: Run the standard test suite
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test --if-present
-      - name: Check format-preserving encryption vectors and round arithmetic
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/fpe.test.ts -t 'FF1 NIST|FF3-1 NIST|trace matches|student input encodings|format domain boundaries'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check browser behavior, accessibility, and production bytes
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:a11y -- e2e/domain-and-tweak.spec.ts e2e/stale-results.spec.ts e2e/start-here.spec.ts --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          87c6929fefa7dc3016d2b6a2c3e00b35820b1b2b4238bb2ab07ad6afab9a43a5  dist/assets/index-Cp2Hs9dw.css
-          ed1961ba499f0cadc05aa047f04147ff81dc0f9bd9ea072e6469834227c6c3c2  dist/assets/index-Dx1nRdjN.js
-          5bca3649f90453797ebc0cc844a5d32cc4a008b1f790232e94828666c53fb6f8  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
