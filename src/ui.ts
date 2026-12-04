@@ -143,6 +143,7 @@ function wireKeyGenerators(): void {
     const btn = document.getElementById(pair.buttonId) as HTMLButtonElement | null;
     btn?.addEventListener("click", () => {
       setInputValue(pair.inputId, generateRandomKeyHex(32));
+      document.getElementById(pair.inputId)?.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
 }
@@ -241,41 +242,44 @@ function wireStartHere(): void {
 }
 
 function wirePanel1(): void {
-  const button = document.getElementById("cc-run") as HTMLButtonElement | null;
-  button?.addEventListener("click", async () => {
-    disableButton("cc-run");
-    setText("cc-status", "Running...");
-    try {
-      const input = stripCardSeparators(getInputValue("cc-plain"));
-      if (!isCreditCardCandidate(input)) {
-        throw new Error("Enter 16 digits. Spaces and hyphens are allowed between groups.");
+  wireRevisionedRun({
+    buttonId: "cc-run",
+    statusId: "cc-status",
+    outputIds: ["cc-ff1-out", "cc-ff3-out", "cc-ff1-luhn", "cc-ff3-luhn", "cc-roundtrip"],
+    placeholder: "—",
+    inputIds: ["cc-plain", "cc-key", "cc-ff1-tweak", "cc-ff3-tweak"],
+    run: async (isCurrent) => {
+      try {
+        const input = stripCardSeparators(getInputValue("cc-plain"));
+        if (!isCreditCardCandidate(input)) {
+          throw new Error("Enter 16 digits. Spaces and hyphens are allowed between groups.");
+        }
+
+        const { ff1Key, ff3Key } = await parseKeyPair("cc-key");
+        const ff1Tweak = parseOptionalHexTweak(getInputValue("cc-ff1-tweak"));
+        const ff31Tweak = parseFF3_1Tweak(getInputValue("cc-ff3-tweak"));
+        const symbols = toDigitSymbols(input);
+
+        const ff1Ct = await ff1Encrypt(ff1Key, 10, symbols, ff1Tweak);
+        const ff31Ct = await ff3_1Encrypt(ff3Key, 10, symbols, ff31Tweak);
+
+        const ff1Cipher = fromDigitSymbols(ff1Ct);
+        const ff31Cipher = fromDigitSymbols(ff31Ct);
+
+        const ff1Back = fromDigitSymbols(await ff1Decrypt(ff1Key, 10, ff1Ct, ff1Tweak));
+        const ff31Back = fromDigitSymbols(await ff3_1Decrypt(ff3Key, 10, ff31Ct, ff31Tweak));
+
+        if (!isCurrent()) return;
+        setText("cc-ff1-out", ff1Cipher);
+        setText("cc-ff3-out", ff31Cipher);
+        setText("cc-ff1-luhn", luhnValid(ff1Cipher) ? "Luhn valid" : "Luhn invalid");
+        setText("cc-ff3-luhn", luhnValid(ff31Cipher) ? "Luhn valid" : "Luhn invalid");
+        setText("cc-roundtrip", `FF1\u2009\u2192\u2009${ff1Back} | FF3-1\u2009\u2192\u2009${ff31Back}`);
+        setText("cc-status", "Done.");
+      } catch (error) {
+        if (!isCurrent()) return;
+        setText("cc-status", (error as Error).message);
       }
-
-      const { ff1Key, ff3Key } = await parseKeyPair("cc-key");
-      const ff1Tweak = parseOptionalHexTweak(getInputValue("cc-ff1-tweak"));
-      const ff31Tweak = parseFF3_1Tweak(getInputValue("cc-ff3-tweak"));
-      const symbols = toDigitSymbols(input);
-
-      const ff1Ct = await ff1Encrypt(ff1Key, 10, symbols, ff1Tweak);
-      const ff31Ct = await ff3_1Encrypt(ff3Key, 10, symbols, ff31Tweak);
-
-      const ff1Cipher = fromDigitSymbols(ff1Ct);
-      const ff31Cipher = fromDigitSymbols(ff31Ct);
-
-      const ff1Back = fromDigitSymbols(await ff1Decrypt(ff1Key, 10, ff1Ct, ff1Tweak));
-      const ff31Back = fromDigitSymbols(await ff3_1Decrypt(ff3Key, 10, ff31Ct, ff31Tweak));
-
-      setText("cc-ff1-out", ff1Cipher);
-      setText("cc-ff3-out", ff31Cipher);
-      setText("cc-ff1-luhn", luhnValid(ff1Cipher) ? "Luhn valid" : "Luhn invalid");
-      setText("cc-ff3-luhn", luhnValid(ff31Cipher) ? "Luhn valid" : "Luhn invalid");
-      setText("cc-roundtrip", `FF1\u2009\u2192\u2009${ff1Back} | FF3-1\u2009\u2192\u2009${ff31Back}`);
-      setText("cc-status", "Done.");
-    } catch (error) {
-      for (const id of ["cc-ff1-out", "cc-ff3-out", "cc-ff1-luhn", "cc-ff3-luhn", "cc-roundtrip"]) setText(id, "—");
-      setText("cc-status", (error as Error).message);
-    } finally {
-      enableButton("cc-run");
     }
   });
 }
@@ -303,12 +307,14 @@ function wireRevisionedRun(opts: {
    * hyphen; Start Here uses an em dash.
    */
   placeholder?: string;
+  clearDerived?: () => void;
   run: (isCurrent: () => boolean) => Promise<void>;
 }): void {
-  const { buttonId, statusId, outputIds, inputIds, placeholder = "-", run } = opts;
+  const { buttonId, statusId, outputIds, inputIds, placeholder = "-", clearDerived, run } = opts;
   let revision = 0;
   const clearOutputs = (): void => {
     for (const id of outputIds) setText(id, placeholder);
+    clearDerived?.();
   };
   document.getElementById(buttonId)?.addEventListener("click", () => {
     void (async (): Promise<void> => {
@@ -583,14 +589,14 @@ function renderRoundZoom(round: FF1Round, radix: number): string {
 }
 
 interface RoundsState {
-  traced: import("./ff1").FF1TracedResult;
+  traced: import("./ff1").FF1TracedResult | null;
   radix: number;
   step: number; // 0 = initial split, 1..10 = after round i-1
   timer: number | null;
 }
 
 function wireRoundsPanel(): void {
-  const state: RoundsState = { traced: null as never, radix: 10, step: 0, timer: null };
+  const state: RoundsState = { traced: null, radix: 10, step: 0, timer: null };
 
   const feistelA = document.getElementById("feistel-a-val");
   const feistelB = document.getElementById("feistel-b-val");
@@ -686,76 +692,98 @@ function wireRoundsPanel(): void {
     zoomBody.innerHTML = renderRoundZoom(state.traced.rounds[idx], state.radix);
   });
 
-  const button = document.getElementById("rounds-run") as HTMLButtonElement | null;
-  button?.addEventListener("click", async () => {
-    disableButton("rounds-run");
-    setText("rounds-status", "Running...");
-    stopPlay();
-    const tbody = document.getElementById("rounds-tbody");
-    if (tbody) tbody.innerHTML = "";
-    try {
-      const plain = getInputValue("rounds-plain").trim();
-      if (!/^\d{2,}$/.test(plain)) {
-        throw new Error("Round walkthrough plaintext must be at least 2 digits.");
-      }
-      const key = await parseAes256Key("rounds-key");
-      const tweak = parseOptionalHexTweak(getInputValue("rounds-tweak"));
-      const traced = await ff1EncryptTraced(key, 10, toDigitSymbols(plain), tweak);
-      state.traced = traced;
-      state.radix = traced.params.radix;
+  const tbody = document.getElementById("rounds-tbody");
+  const details = document.getElementById("rounds-table-details");
+  wireRevisionedRun({
+    buttonId: "rounds-run",
+    statusId: "rounds-status",
+    outputIds: [],
+    inputIds: ["rounds-plain", "rounds-key", "rounds-tweak"],
+    clearDerived: () => {
+      stopPlay();
+      state.traced = null;
       state.step = 0;
-
-      const u = traced.params.u;
-      const v = traced.params.v;
-      setText(
-        "rounds-split",
-        `n=${traced.params.n}, u=${u}, v=${v}, b=${traced.params.b}B, d=${traced.params.d}B. ` +
-          `Initial A=${plain.slice(0, u)} | B=${plain.slice(u)}`
-      );
-
-      if (tbody) {
-        const rows = traced.rounds.map((r: FF1Round) => {
-          const yHex = r.y.toString(16);
-          return `
-            <tr>
-              <td>${r.index}</td>
-              <td>${r.m}</td>
-              <td><code>${escapeHtml(symbolsToDigits(r.aBefore))}</code></td>
-              <td><code>${escapeHtml(symbolsToDigits(r.bBefore))}</code></td>
-              <td><code title="round-function output (added mod radix^m)">0x${escapeHtml(yHex)}</code></td>
-              <td><code>${escapeHtml(symbolsToDigits(r.newB))}</code></td>
-              <td><code><strong>${escapeHtml(symbolsToDigits(r.aAfter))}</strong> | <strong>${escapeHtml(symbolsToDigits(r.bAfter))}</strong></code></td>
-            </tr>`;
-        });
-        tbody.innerHTML = rows.join("");
+      for (const button of [prevBtn, nextBtn, playBtn]) {
+        if (button) button.disabled = true;
       }
-
-      // Populate the round-zoom picker and default to round 0.
       if (zoomSelect) {
-        zoomSelect.disabled = false;
-        zoomSelect.innerHTML = traced.rounds
-          .map((r) => `<option value="${r.index}">Round ${r.index} (m=${r.m})</option>`)
-          .join("");
-        zoomSelect.value = "0";
+        zoomSelect.disabled = true;
+        zoomSelect.innerHTML = '<option value="">— trace first —</option>';
       }
-      if (zoomBody) zoomBody.innerHTML = renderRoundZoom(traced.rounds[0], state.radix);
+      zoomBody?.replaceChildren();
+      tbody?.replaceChildren();
+      details?.setAttribute("hidden", "");
+      if (feistelA) feistelA.textContent = "—";
+      if (feistelB) feistelB.textContent = "—";
+      if (stepLabel) stepLabel.textContent = "round —";
+      setText("rounds-split", "Press Trace Rounds to populate the walkthrough.");
+      setText("rounds-final", "Ciphertext: -");
+    },
+    run: async (isCurrent) => {
+      try {
+        const plain = getInputValue("rounds-plain").trim();
+        if (!/^\d{2,}$/.test(plain)) {
+          throw new Error("Round walkthrough plaintext must be at least 2 digits.");
+        }
+        const key = await parseAes256Key("rounds-key");
+        const tweak = parseOptionalHexTweak(getInputValue("rounds-tweak"));
+        const traced = await ff1EncryptTraced(key, 10, toDigitSymbols(plain), tweak);
+        if (!isCurrent()) return;
+        state.traced = traced;
+        state.radix = traced.params.radix;
+        state.step = 0;
 
-      if (prevBtn) prevBtn.disabled = true;
-      if (nextBtn) nextBtn.disabled = false;
-      if (playBtn) playBtn.disabled = false;
-      renderStep();
+        const u = traced.params.u;
+        const v = traced.params.v;
+        setText(
+          "rounds-split",
+          `n=${traced.params.n}, u=${u}, v=${v}, b=${traced.params.b}B, d=${traced.params.d}B. ` +
+            `Initial A=${plain.slice(0, u)} | B=${plain.slice(u)}`
+        );
 
-      // The round table starts hidden: before a trace it would be a
-      // header-only shell — a focusable scroll region with nothing in it,
-      // and a table whose <th>s have no data cells to describe.
-      document.getElementById("rounds-table-details")?.removeAttribute("hidden");
+        if (tbody) {
+          const rows = traced.rounds.map((r: FF1Round) => {
+            const yHex = r.y.toString(16);
+            return `
+              <tr>
+                <td>${r.index}</td>
+                <td>${r.m}</td>
+                <td><code>${escapeHtml(symbolsToDigits(r.aBefore))}</code></td>
+                <td><code>${escapeHtml(symbolsToDigits(r.bBefore))}</code></td>
+                <td><code title="round-function output (added mod radix^m)">0x${escapeHtml(yHex)}</code></td>
+                <td><code>${escapeHtml(symbolsToDigits(r.newB))}</code></td>
+                <td><code><strong>${escapeHtml(symbolsToDigits(r.aAfter))}</strong> | <strong>${escapeHtml(symbolsToDigits(r.bAfter))}</strong></code></td>
+              </tr>`;
+          });
+          tbody.innerHTML = rows.join("");
+        }
 
-      setText("rounds-final", `Ciphertext: ${fromDigitSymbols(traced.ciphertext)}`);
-      setText("rounds-status", "Done.");
-    } catch (error) {
-      setText("rounds-status", (error as Error).message);
-    } finally {
-      enableButton("rounds-run");
+        // Populate the round-zoom picker and default to round 0.
+        if (zoomSelect) {
+          zoomSelect.disabled = false;
+          zoomSelect.innerHTML = traced.rounds
+            .map((r) => `<option value="${r.index}">Round ${r.index} (m=${r.m})</option>`)
+            .join("");
+          zoomSelect.value = "0";
+        }
+        if (zoomBody) zoomBody.innerHTML = renderRoundZoom(traced.rounds[0], state.radix);
+
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = false;
+        if (playBtn) playBtn.disabled = false;
+        renderStep();
+
+        // The round table starts hidden: before a trace it would be a
+        // header-only shell — a focusable scroll region with nothing in it,
+        // and a table whose <th>s have no data cells to describe.
+        details?.removeAttribute("hidden");
+
+        setText("rounds-final", `Ciphertext: ${fromDigitSymbols(traced.ciphertext)}`);
+        setText("rounds-status", "Done.");
+      } catch (error) {
+        if (!isCurrent()) return;
+        setText("rounds-status", (error as Error).message);
+      }
     }
   });
 }
@@ -1302,7 +1330,7 @@ function template(): string {
 
       <section class="panel walkthrough" aria-labelledby="rounds-heading">
         <h2 id="rounds-heading">Inside FF1 — Feistel Round Walkthrough</h2>
-        <p class="callout">FF1 is a 10-round Feistel network. Each round splits the plaintext into halves <strong>A | B</strong>, derives <strong>Y</strong> from <strong>B</strong> via an AES-driven round function, computes <code>(A + Y) mod radix<sup>m</sup></code>, then swaps. This panel runs a real encryption and shows the state after every round so you can watch the mixing happen.</p>
+        <p class="callout">FF1 is a 10-round Feistel network. FF1 splits the input into halves <strong>A | B</strong> once. Each round derives <strong>Y</strong> using the current <strong>B</strong>, moves that <strong>B</strong> to the left, and puts <code>(A + Y) mod radix<sup>m</sup></code> on the right. This panel runs a real encryption and shows the state after every round so you can watch the mixing happen.</p>
         <div class="field">
           <label for="rounds-plain">Plaintext (digits, ≥ 2)</label>
           <input id="rounds-plain" type="text" inputmode="numeric" autocomplete="off" value="0123456789" />
@@ -1330,7 +1358,7 @@ function template(): string {
 
         <div class="feistel-stage" role="group" aria-labelledby="feistel-stage-heading">
           <h3 class="sub-h" id="feistel-stage-heading">Watch the swap</h3>
-          <p class="callout">Each round replaces the right half with <code>(A + Y) mod r<sup>m</sup></code>, then the halves swap positions. Step through and watch which digits change (highlighted) and how B slides into A's place.</p>
+          <p class="callout">In the next state, the old <strong>B</strong> is on the left and <code>(A + Y) mod r<sup>m</sup></code> is on the right. Step through to see which digits change.</p>
           <div class="feistel-boxes" role="group" aria-label="Feistel half state">
             <div class="feistel-half" id="feistel-a">
               <span class="feistel-half-label">A (left)</span>

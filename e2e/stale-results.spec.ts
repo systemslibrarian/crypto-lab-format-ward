@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 /**
  * Editing an input must retire the result computed from the previous input.
@@ -52,4 +53,45 @@ test('the comparison panel retires both ciphertexts and both timings', async ({ 
     await expect(page.locator(id)).toHaveText(PLACEHOLDER);
   }
   await expect(page.locator('#cmp-status')).not.toContainText('Done.');
+});
+
+test('PAN comparison retires its ciphertexts and Luhn verdicts after edits', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#cc-run').click();
+  await expect(page.locator('#cc-status')).toHaveText('Done.');
+  await page.locator('#cc-plain').fill('4111111111111112');
+  for (const id of ['cc-ff1-out', 'cc-ff3-out', 'cc-ff1-luhn', 'cc-ff3-luhn', 'cc-roundtrip']) {
+    await expect(page.locator('#' + id)).toHaveText('—');
+  }
+  await expect(page.locator('#cc-status')).toContainText('Input changed');
+  await page.locator('#cc-run').click();
+  await expect(page.locator('#cc-roundtrip')).toContainText('4111111111111112');
+  await page.locator('#cc-key-gen').click();
+  await expect(page.locator('#cc-roundtrip')).toHaveText('—');
+});
+
+test('FF1 trace shows the correct swap and retires all evidence on edit', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#rounds-plain').fill('0123456789');
+  await page.locator('#rounds-run').click();
+  await expect(page.locator('#rounds-status')).toHaveText('Done.');
+  const first = page.locator('#rounds-tbody tr').first().locator('td');
+  const cells = await first.allTextContents();
+  const modulus = 10n ** BigInt(cells[1]);
+  const expected = ((BigInt(cells[2]) + BigInt(cells[4])) % modulus).toString().padStart(Number(cells[1]), '0');
+  expect(cells[5]).toBe(expected);
+  expect(cells[6]).toBe(cells[3] + ' | ' + expected);
+  await page.locator('#feistel-play').click();
+  await page.locator('#rounds-tweak').fill('01');
+  await expect(page.locator('#rounds-final')).toHaveText('Ciphertext: -');
+  await expect(page.locator('#rounds-tbody tr')).toHaveCount(0);
+  await expect(page.locator('#rounds-table-details')).toBeHidden();
+  await expect(page.locator('#feistel-play')).toBeDisabled();
+  await expect(page.locator('#round-zoom-select')).toBeDisabled();
+  await expect(page.locator('#feistel-a-val')).toHaveText('—');
+  await expect(page.locator('#rounds-status')).toContainText('Input changed');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { violations } = await new AxeBuilder({ page }).include('.walkthrough')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
