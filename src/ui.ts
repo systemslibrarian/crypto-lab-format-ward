@@ -13,7 +13,7 @@ import {
   symbolsToString
 } from "./ff1";
 import { ff3_1Decrypt, ff3_1Encrypt } from "./ff3";
-import { runCodebookAttack, feasibility } from "./attack";
+import { DEMO_QUERY_BUDGET, runCodebookAttack, feasibility } from "./attack";
 import {
   MaskedFormat,
   fromDigitSymbols,
@@ -219,7 +219,7 @@ function wireStartHere(): void {
       setText(
         "start-status",
         useTweak
-          ? "Encrypted with a tweak. Toggle it off and re-run: same input, different ciphertext."
+          ? "Encrypted with a tweak. Toggle it off and rerun to compare the two outputs."
           : "Same length, same character set — that is format preservation. Now toggle the tweak."
       );
     } catch (error) {
@@ -789,125 +789,127 @@ function wireRoundsPanel(): void {
 }
 
 function wireFailLab(): void {
-  const eqBtn = document.getElementById("fail-eq-run") as HTMLButtonElement | null;
-  eqBtn?.addEventListener("click", async () => {
-    disableButton("fail-eq-run");
-    setText("fail-eq-status", "Running...");
-    const tbody = document.getElementById("fail-eq-tbody");
-    if (tbody) tbody.innerHTML = "";
-    try {
-      const key = await parseAes256Key("fail-key");
-      const tweak = parseOptionalHexTweak(getInputValue("fail-tweak"));
-      const raw = getInputValue("fail-eq-list");
-      const items = raw
-        .split(/[\n,]+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length >= 2);
-      if (items.length === 0) throw new Error("Enter at least one digit string.");
+  const tbody = document.getElementById("fail-eq-tbody");
+  const eqTable = document.getElementById("fail-eq-tablewrap");
+  wireRevisionedRun({
+    buttonId: "fail-eq-run",
+    statusId: "fail-eq-status",
+    inputIds: ["fail-eq-list", "fail-key", "fail-tweak"],
+    outputIds: [],
+    clearDerived: () => {
+      if (tbody) tbody.textContent = "";
+      eqTable?.setAttribute("hidden", "");
+    },
+    run: async (isCurrent) => {
+      try {
+        const tweak = parseOptionalHexTweak(getInputValue("fail-tweak"));
+        const raw = getInputValue("fail-eq-list");
+        const key = await parseAes256Key("fail-key");
+        const items = raw
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (items.length === 0) throw new Error("Enter at least one digit string.");
 
-      const results: Array<{ pt: string; ct: string }> = [];
-      for (const pt of items) {
-        if (!/^\d+$/.test(pt)) throw new Error(`Not digits-only: ${pt}`);
-        const ct = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(pt), tweak));
-        results.push({ pt, ct });
+        const results: Array<{ pt: string; ct: string }> = [];
+        for (const pt of items) {
+          if (!/^\d+$/.test(pt)) throw new Error(`Not digits-only: ${pt}`);
+          const ct = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(pt), tweak));
+          results.push({ pt, ct });
+        }
+        if (!isCurrent()) return;
+        const ctCounts = new Map<string, number>();
+        for (const r of results) {
+          ctCounts.set(r.ct, (ctCounts.get(r.ct) ?? 0) + 1);
+        }
+        if (tbody) {
+          tbody.innerHTML = results
+            .map((r) => {
+              const dup = (ctCounts.get(r.ct) ?? 0) > 1;
+              const cls = dup ? "leak-row" : "";
+              const tag = dup ? `<span class="leak-tag">equality leak</span>` : "";
+              return `<tr class="${cls}"><td><code>${escapeHtml(r.pt)}</code></td><td><code>${escapeHtml(r.ct)}</code> ${tag}</td></tr>`;
+            })
+            .join("");
+        }
+        // Hidden until it has rows, like #attack-output: a header-only table is
+        // a focusable scroll region with nothing in it.
+        eqTable?.removeAttribute("hidden");
+        const dupes = results.filter((r) => (ctCounts.get(r.ct) ?? 0) > 1).length;
+        setText(
+          "fail-eq-status",
+          dupes > 0
+            ? `${dupes} ciphertext(s) repeat — identical plaintexts produced identical ciphertexts. Frequency analysis is now possible on this dataset.`
+            : "No duplicates in the input — try adding a repeated plaintext."
+        );
+      } catch (error) {
+        if (isCurrent()) setText("fail-eq-status", (error as Error).message);
       }
-      const ctCounts = new Map<string, number>();
-      for (const r of results) {
-        ctCounts.set(r.ct, (ctCounts.get(r.ct) ?? 0) + 1);
-      }
-      if (tbody) {
-        tbody.innerHTML = results
-          .map((r) => {
-            const dup = (ctCounts.get(r.ct) ?? 0) > 1;
-            const cls = dup ? "leak-row" : "";
-            const tag = dup ? `<span class="leak-tag">equality leak</span>` : "";
-            return `<tr class="${cls}"><td><code>${escapeHtml(r.pt)}</code></td><td><code>${escapeHtml(r.ct)}</code> ${tag}</td></tr>`;
-          })
-          .join("");
-      }
-      // Hidden until it has rows, like #attack-output: a header-only table is
-      // a focusable scroll region with nothing in it.
-      document.getElementById("fail-eq-tablewrap")?.removeAttribute("hidden");
-      const dupes = results.filter((r) => (ctCounts.get(r.ct) ?? 0) > 1).length;
-      setText(
-        "fail-eq-status",
-        dupes > 0
-          ? `${dupes} ciphertext(s) repeat — identical plaintexts produced identical ciphertexts. Frequency analysis is now possible on this dataset.`
-          : "No duplicates in the input — try adding a repeated plaintext."
-      );
-    } catch (error) {
-      setText("fail-eq-status", (error as Error).message);
-    } finally {
-      enableButton("fail-eq-run");
     }
   });
 
-  const avBtn = document.getElementById("fail-av-run") as HTMLButtonElement | null;
-  avBtn?.addEventListener("click", async () => {
-    disableButton("fail-av-run");
-    setText("fail-av-status", "Running...");
-    try {
-      const key = await parseAes256Key("fail-key");
-      const tweak = parseOptionalHexTweak(getInputValue("fail-tweak"));
-      if (tweak.length === 0) throw new Error("Avalanche demo needs a non-empty tweak.");
-      const plain = getInputValue("fail-av-plain").trim();
-      if (!/^\d{2,}$/.test(plain)) throw new Error("Plaintext must be at least 2 digits.");
+  wireRevisionedRun({
+    buttonId: "fail-av-run",
+    statusId: "fail-av-status",
+    inputIds: ["fail-av-plain", "fail-key", "fail-tweak"],
+    outputIds: ["fail-av-tweak1", "fail-av-tweak2", "fail-av-ct1", "fail-av-ct2"],
+    run: async (isCurrent) => {
+      try {
+        const tweak = parseOptionalHexTweak(getInputValue("fail-tweak"));
+        if (tweak.length === 0) throw new Error("Avalanche demo needs a non-empty tweak.");
+        const plain = getInputValue("fail-av-plain").trim();
+        const key = await parseAes256Key("fail-key");
+        if (!/^\d{2,}$/.test(plain)) throw new Error("Plaintext must be at least 2 digits.");
 
-      const ct1 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak));
-      const tweak2 = flipTweakBit(tweak, 0);
-      const ct2 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak2));
+        const ct1 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak));
+        const tweak2 = flipTweakBit(tweak, 0);
+        const ct2 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak2));
 
-      const diffs = countDiff(ct1, ct2);
-      const pct = ((diffs / ct1.length) * 100).toFixed(0);
+        if (!isCurrent()) return;
+        const diffs = countDiff(ct1, ct2);
+        const pct = ((diffs / ct1.length) * 100).toFixed(0);
 
-      setText("fail-av-tweak1", bytesToHex(tweak));
-      setText("fail-av-tweak2", bytesToHex(tweak2));
-      const ct1El = document.getElementById("fail-av-ct1");
-      const ct2El = document.getElementById("fail-av-ct2");
-      if (ct1El) ct1El.innerHTML = `<code>${escapeHtml(ct1)}</code>`;
-      if (ct2El) ct2El.innerHTML = `<code>${diffMarkup(ct1, ct2)}</code>`;
-      setText(
-        "fail-av-status",
-        `${diffs}/${ct1.length} symbols changed (${pct}%) after flipping one tweak bit. ` +
-          `Random-oracle expectation for radix 10 is 90% (1 - 1/radix), so this is the shape to expect. ` +
-          `Per-record tweaks defeat cross-record equality leakage — but only if the tweak really varies per record.`
-      );
-    } catch (error) {
-      setText("fail-av-status", (error as Error).message);
-    } finally {
-      enableButton("fail-av-run");
+        setText("fail-av-tweak1", bytesToHex(tweak));
+        setText("fail-av-tweak2", bytesToHex(tweak2));
+        const ct1El = document.getElementById("fail-av-ct1");
+        const ct2El = document.getElementById("fail-av-ct2");
+        if (ct1El) ct1El.innerHTML = `<code>${escapeHtml(ct1)}</code>`;
+        if (ct2El) ct2El.innerHTML = `<code>${diffMarkup(ct1, ct2)}</code>`;
+        setText(
+          "fail-av-status",
+          `${diffs}/${ct1.length} symbols changed (${pct}%) after flipping one tweak bit. ` +
+            `Independent uniform decimal strings differ in 90% of their digits on average. ` +
+            `The same output can occur under different tweaks.`
+        );
+      } catch (error) {
+        if (isCurrent()) setText("fail-av-status", (error as Error).message);
+      }
     }
   });
 
   const updateDomain = (): void => {
-    const radix = Math.max(2, Math.min(65536, Number(getInputValue("fail-dom-radix")) || 10));
-    const len = Math.max(2, Math.min(64, Number(getInputValue("fail-dom-len")) || 4));
-    const size = Math.pow(radix, len);
-    const bits = Math.log2(size);
-    const sizeStr = size > 1e15 ? size.toExponential(2) : size.toLocaleString();
-    let verdict: string;
-    if (bits < 20) verdict = "Trivially brute-forceable. Treat as obfuscation, not encryption.";
-    else if (bits < 40) verdict = "Vulnerable to chosen-plaintext attack with modest compute.";
-    else if (bits < 60) verdict = "Adequate against casual attackers; still leaks via determinism.";
-    else verdict = "Domain is large; security depends on key/tweak hygiene, not domain size.";
-
-    // Compare against the standard's own floor with BigInt: Math.pow overflows
-    // to Infinity for large len, which would silently pass anything.
-    let exact = 1n;
-    const radixBig = BigInt(radix);
-    for (let i = 0; i < len && exact < MIN_DOMAIN_SIZE; i += 1) exact *= radixBig;
-    const belowFloor = exact < MIN_DOMAIN_SIZE;
-    const gate = belowFloor
-      ? `REJECTED by this demo: below the Draft SP 800-38G Rev. 1 floor of ` +
-        `radix^minlen >= 1,000,000. FF1/FF3-1 here will refuse these parameters. ` +
-        `(The original SP 800-38G allowed 100; Rev. 1 raised it to 10^6 after ` +
-        `Durak-Vaudenay and Hoang-Tessaro-Trieu showed small domains fall.)`
-      : `Meets the Draft SP 800-38G Rev. 1 floor of radix^minlen >= 1,000,000. ` +
-        `Clearing the floor is necessary, not sufficient — read the verdict above.`;
+    const radix = Number(getInputValue("fail-dom-radix"));
+    const len = Number(getInputValue("fail-dom-len"));
+    if (!Number.isInteger(radix) || radix < 2 || radix > 65536 || !Number.isInteger(len) || len < 2 || len > 64) {
+      setText("fail-dom-out", "Enter whole numbers. Radix must be 2–65,536 and length must be 2–64.");
+      return;
+    }
+    const size = BigInt(radix) ** BigInt(len);
+    const bits = len * Math.log2(radix);
+    const digits = size.toString();
+    const sizeStr = size <= 1_000_000_000_000_000n
+      ? size.toLocaleString("en-US")
+      : `about ${digits[0]}.${digits.slice(1, 3)} × 10^${digits.length - 1}`;
+    const budget = size <= BigInt(DEMO_QUERY_BUDGET) ? "Within" : "Outside";
+    const gate = size < MIN_DOMAIN_SIZE
+      ? "REJECTED by this demo for falling below the Draft SP 800-38G Rev. 1 minimum of 1,000,000."
+      : "Meets the Draft SP 800-38G Rev. 1 minimum domain size. Other parameter requirements still apply.";
 
     setText(
       "fail-dom-out",
-      `radix^length = ${radix}^${len} = ${sizeStr}  (≈ 2^${bits.toFixed(1)}). ${verdict} ${gate}`
+      `radix^length = ${radix}^${len} = ${sizeStr} (≈ 2^${bits.toFixed(1)}). ` +
+        `${budget} this lesson’s ${DEMO_QUERY_BUDGET.toLocaleString("en-US")}-query budget. ` +
+        `${gate} These limits alone give no security verdict.`
     );
   };
   document.getElementById("fail-dom-radix")?.addEventListener("input", updateDomain);
@@ -1102,7 +1104,7 @@ function template(): string {
           <dl>
             <dt>Radix</dt><dd>Number of distinct symbols in the alphabet (10 for decimal, 26 for lowercase letters, 36 for alphanumeric).</dd>
             <dt>Domain</dt><dd>The set of all length-N strings over the alphabet. Domain size = radix<sup>N</sup>. Small domains leak.</dd>
-            <dt>Tweak</dt><dd>A public, per-context value that diversifies the output without being a secret. Same key + different tweak = different ciphertext.</dd>
+            <dt>Tweak</dt><dd>A public, per-context value that diversifies the output without being a secret. Changing the tweak can change the output for the same key and plaintext. Different tweaks can also produce the same ciphertext.</dd>
             <dt>Feistel network</dt><dd>Encryption structure that splits the input into two halves (A | B), applies a keyed round function, swaps, and repeats. Reversible by design.</dd>
             <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. Here: AES-CBC-MAC over a formatted block, reduced mod radix<sup>m</sup>, then added to one half.</dd>
             <dt>Rounds</dt><dd>FF1 uses 10 rounds. FF3-1 uses 8 rounds with a 56-bit tweak split into two halves.</dd>
@@ -1131,7 +1133,7 @@ function template(): string {
 
       <section class="panel start-here" aria-labelledby="start-heading">
         <h2 id="start-heading">Start here — the whole idea in one encrypt</h2>
-        <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit card number encrypts to a different 16-digit number, not to random bytes. Type a card number, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
+        <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit input encrypts to a 16-digit output. Type a card number, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
         <div class="field">
           <label for="start-plain">A 16-digit number</label>
           <input id="start-plain" type="text" inputmode="numeric" pattern="[0-9 ]{16,19}" autocomplete="off" value="4111 1111 1111 1111" />
@@ -1139,7 +1141,7 @@ function template(): string {
         <div class="field toggle-field">
           <label class="toggle-label" for="start-tweak-toggle">
             <input id="start-tweak-toggle" type="checkbox" />
-            <span>Add a per-record <em>tweak</em> <span class="hint">(a public label — same number, different ciphertext)</span></span>
+            <span>Add a per-record <em>tweak</em> <span class="hint">(a public label for comparing inputs with different tweaks)</span></span>
           </label>
         </div>
         <button id="start-run" type="button">Encrypt (FF1)</button>
@@ -1453,13 +1455,11 @@ function template(): string {
         </div>
         <p class="status" id="fail-eq-status" role="status" aria-live="polite">Idle.</p>
 
-        <h3 class="sub-h">2. Tweak avalanche — one flipped bit ≈ whole new output</h3>
-        <p class="callout">A per-record tweak diversifies the output without needing a new key. Flip one bit of the
-        tweak and almost every symbol changes — the practical fix for the equality leak above. Expect roughly
-        <strong>90%</strong>, not 50%: "avalanche" is a statement about <em>bits</em>, but this readout counts
-        <em>decimal symbols</em>, and a freshly randomized digit collides with the old one 1 time in 10. So the
-        random-oracle expectation here is 1 &minus; 1/radix = 90%, and a result near 50% would mean something was
-        wrong.</p>
+        <h3 class="sub-h">2. One tweak bit and the output digits</h3>
+        <p class="callout">Compare two encryptions with the same plaintext and key and two tweaks that differ in one bit.
+        For two independently uniform decimal strings, the expected fraction of changed digits is
+        <strong>90%</strong>. A single pair can differ from that reference. This example counts digits
+        and does not test security.</p>
         <div class="field">
           <label for="fail-av-plain">Plaintext (digits)</label>
           <input id="fail-av-plain" type="text" inputmode="numeric" autocomplete="off" value="987654321098" />
@@ -1474,7 +1474,7 @@ function template(): string {
         <p class="status" id="fail-av-status" role="status" aria-live="polite">Idle.</p>
 
         <h3 class="sub-h">3. Domain calculator — when the domain is the attack surface</h3>
-        <p class="callout">FPE inherits the domain it preserves. A 4-digit PIN has only 10,000 possible values — an attacker who can query the encrypt oracle once per value owns the entire codebook. This calculator shows the practical limit.</p>
+        <p class="callout">FPE inherits the domain it preserves. A 4-digit PIN has only 10,000 possible values — an attacker who can query the encrypt oracle once per value owns the entire codebook. This calculator compares domain size with the lesson’s query budget and the draft’s minimum size.</p>
         <div class="inline-fields">
           <div class="field">
             <label for="fail-dom-radix">Radix</label>
