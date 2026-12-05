@@ -28,6 +28,9 @@ import {
 
 const DEFAULT_FF1_TWEAK = "39383736353433323130";
 const DEFAULT_FF3_1_TWEAK = "d8e7920afa330a";
+// The decimal floor is 10^6. The FF3-1 bound of 2^96 fits at most 28 decimal digits per half.
+const MIN_DECIMAL_LENGTH = 6;
+const MAX_FF3_1_DECIMAL_LENGTH = 56;
 
 function setText(id: string, text: string): void {
   const el = document.getElementById(id);
@@ -381,8 +384,8 @@ function wirePanel3(): void {
     run: async (isCurrent) => {
     try {
       const plain = getInputValue("cmp-plain").trim();
-      if (!/^\d+$/.test(plain)) {
-        throw new Error("Comparison plaintext must be digits only.");
+      if (!/^\d+$/.test(plain) || plain.length < MIN_DECIMAL_LENGTH || plain.length > MAX_FF3_1_DECIMAL_LENGTH) {
+        throw new Error(`Enter ${MIN_DECIMAL_LENGTH}–${MAX_FF3_1_DECIMAL_LENGTH} decimal digits for this comparison.`);
       }
 
       const { ff1Key, ff3Key } = await parseKeyPair("cmp-key");
@@ -416,7 +419,7 @@ function wirePanel4(): void {
   wireRevisionedRun({
     buttonId: "custom-run",
     statusId: "custom-status",
-    outputIds: ["custom-out", "custom-back", "custom-len"],
+    outputIds: ["custom-out", "custom-back", "custom-len", "custom-cipher-len", "custom-back-len"],
     inputIds: ["custom-alphabet", "custom-plain", "custom-key", "custom-tweak"],
     run: async (isCurrent) => {
     try {
@@ -434,7 +437,9 @@ function wirePanel4(): void {
       if (!isCurrent()) return;
       setText("custom-out", symbolsToString(cipher, alphabet));
       setText("custom-back", symbolsToString(back, alphabet));
-      setText("custom-len", `${symbols.length}`);
+      setText("custom-len", String(symbols.length));
+      setText("custom-cipher-len", String(cipher.length));
+      setText("custom-back-len", String(back.length));
       setText("custom-status", "Done.");
     } catch (error) {
       if (!isCurrent()) return;
@@ -722,8 +727,8 @@ function wireRoundsPanel(): void {
     run: async (isCurrent) => {
       try {
         const plain = getInputValue("rounds-plain").trim();
-        if (!/^\d{2,}$/.test(plain)) {
-          throw new Error("Round walkthrough plaintext must be at least 2 digits.");
+        if (!/^\d+$/.test(plain) || plain.length < MIN_DECIMAL_LENGTH) {
+          throw new Error(`Round walkthrough plaintext must be at least ${MIN_DECIMAL_LENGTH} digits.`);
         }
         const key = await parseAes256Key("rounds-key");
         const tweak = parseOptionalHexTweak(getInputValue("rounds-tweak"));
@@ -859,7 +864,9 @@ function wireFailLab(): void {
         if (tweak.length === 0) throw new Error("Avalanche demo needs a non-empty tweak.");
         const plain = getInputValue("fail-av-plain").trim();
         const key = await parseAes256Key("fail-key");
-        if (!/^\d{2,}$/.test(plain)) throw new Error("Plaintext must be at least 2 digits.");
+        if (!/^\d+$/.test(plain) || plain.length < MIN_DECIMAL_LENGTH) {
+          throw new Error(`Plaintext must be at least ${MIN_DECIMAL_LENGTH} decimal digits.`);
+        }
 
         const ct1 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak));
         const tweak2 = flipTweakBit(tweak, 0);
@@ -1258,7 +1265,7 @@ function template(): string {
           56-bit tweak into two 28-bit halves used on alternating rounds, XORing in only the round index. That
           alternating schedule is the structure Beyne's linear cryptanalysis attacks.</p>
           <div class="field">
-            <label for="cmp-plain">Plaintext (digits only)</label>
+            <label for="cmp-plain">Plaintext (${MIN_DECIMAL_LENGTH}–${MAX_FF3_1_DECIMAL_LENGTH} digits)</label>
             <input id="cmp-plain" type="text" inputmode="numeric" autocomplete="off" value="890121234567890000" />
           </div>
           <div class="field">
@@ -1289,8 +1296,8 @@ function template(): string {
               </thead>
               <tbody>
                 <tr><td>FF1</td><td>Retained by the 2025 Rev. 1 draft</td><td>The 10<sup>6</sup> minimum is a parameter floor, not a security guarantee. Hoang&ndash;Tessaro&ndash;Trieu analyze parameter-dependent, multi-target known-plaintext recovery under many known tweaks; their paper does not classify every domain on either side of that floor.</td></tr>
-                <tr><td>FF3</td><td>Broken; removed from Rev. 1</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
-                <tr><td>FF3-1</td><td>Broken; removed from Rev. 1</td><td>Linear attack on the alternating tweak schedule: a 10<sup>6</sup> domain (Feistel half N = 1000) distinguished with advantage &ge; 1/10 in about 2<sup>23</sup> queries (Beyne, 2021).</td></tr>
+                <tr><td>FF3</td><td>Broken; dropped from the 2025 Rev. 1 draft</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
+                <tr><td>FF3-1</td><td>Broken; dropped from the 2025 Rev. 1 draft</td><td>Linear attack on the alternating tweak schedule: a 10<sup>6</sup> domain (Feistel half N = 1000) distinguished with advantage &ge; 1/10 in about 2<sup>23</sup> queries (Beyne, 2021).</td></tr>
               </tbody>
             </table>
           </div>
@@ -1321,9 +1328,11 @@ function template(): string {
           </div>
           <button id="custom-run" type="button">Encrypt + Decrypt</button>
           <div class="results" aria-live="polite" aria-atomic="true">
-            <p>Ciphertext: <strong><output id="custom-out">-</output></strong></p>
-            <p>Decrypted: <strong><output id="custom-back">-</output></strong></p>
-            <p>Length preserved: <strong><output id="custom-len">-</output></strong></p>
+            <p>Ciphertext: <strong><output class="custom-symbol-text" id="custom-out">-</output></strong></p>
+            <p>Decrypted: <strong><output class="custom-symbol-text" id="custom-back">-</output></strong></p>
+            <p>Code point counts: plaintext <output id="custom-len">-</output>,
+              ciphertext <output id="custom-cipher-len">-</output>,
+              decrypted <output id="custom-back-len">-</output>.</p>
           </div>
           <p class="status" id="custom-status" role="status" aria-live="polite">Idle.</p>
         </article>
@@ -1334,7 +1343,7 @@ function template(): string {
         <h2 id="rounds-heading">Inside FF1 — Feistel Round Walkthrough</h2>
         <p class="callout">FF1 is a 10-round Feistel network. FF1 splits the input into halves <strong>A | B</strong> once. Each round derives <strong>Y</strong> using the current <strong>B</strong>, moves that <strong>B</strong> to the left, and puts <code>(A + Y) mod radix<sup>m</sup></code> on the right. This panel runs a real encryption and shows the state after every round so you can watch the mixing happen.</p>
         <div class="field">
-          <label for="rounds-plain">Plaintext (digits, ≥ 2)</label>
+          <label for="rounds-plain">Plaintext (at least ${MIN_DECIMAL_LENGTH} digits)</label>
           <input id="rounds-plain" type="text" inputmode="numeric" autocomplete="off" value="0123456789" />
         </div>
         <div class="field">
@@ -1435,7 +1444,7 @@ function template(): string {
         <h3 class="sub-h">1. Equality leak — same plaintext → same ciphertext</h3>
         <p class="callout">FPE is deterministic on (key, tweak). If you re-use both across a dataset, repeated values stay visibly repeated. This is why frequency-based attacks still work on FPE-protected fields.</p>
         <div class="field">
-          <label for="fail-eq-list">Plaintexts (one per line, digits only)</label>
+          <label for="fail-eq-list">Plaintexts (one per line, at least ${MIN_DECIMAL_LENGTH} digits each)</label>
           <!-- Six digits, not four: this lab's FF1 enforces the Rev. 1 floor of
                radix^len >= 10^6, so 4-digit samples made the exhibit's own
                default input unrunnable ("Domain too small"). 10^6 clears the
@@ -1461,7 +1470,7 @@ function template(): string {
         <strong>90%</strong>. A single pair can differ from that reference. This example counts digits
         and does not test security.</p>
         <div class="field">
-          <label for="fail-av-plain">Plaintext (digits)</label>
+          <label for="fail-av-plain">Plaintext (at least ${MIN_DECIMAL_LENGTH} digits)</label>
           <input id="fail-av-plain" type="text" inputmode="numeric" autocomplete="off" value="987654321098" />
         </div>
         <button id="fail-av-run" type="button">Encrypt with T and T⊕1</button>

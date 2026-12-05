@@ -426,6 +426,10 @@ button:active {
   word-break: break-all;
 }
 
+.custom-symbol-text {
+  white-space: break-spaces;
+}
+
 output {
   font-family: "Cascadia Code", "Fira Code", "Courier New", monospace;
 }
