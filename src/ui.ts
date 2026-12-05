@@ -935,7 +935,7 @@ function template(): string {
           <div class="cl-hero-main">
             <h1 class="cl-hero-title">Format Ward</h1>
             <p class="cl-hero-sub">Format-Preserving Encryption · FF1 (NIST SP 800-38G) · FF3-1 (draft only, now dropped)</p>
-            <p class="cl-hero-desc">Encrypt a value through an AES-driven Feistel network and watch the ciphertext keep the exact length and character set of the plaintext, round by round — then see why NIST is removing half of what is on this page.</p>
+            <p class="cl-hero-desc">Encrypt a value through an AES-driven Feistel network and watch the ciphertext keep the input length and stay within the chosen alphabet. Then compare FF1 with FF3-1, which NIST omitted from its latest revision draft.</p>
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -951,11 +951,11 @@ function template(): string {
         </div>
       </div>
 
-      <section class="scope" aria-labelledby="scope-heading">
+      <section class="scope" id="mode-scope" aria-labelledby="scope-heading">
         <h2 id="scope-heading">Scope — FF3-1 never reached a final standard, and that is the lesson</h2>
-        <p class="scope-lede">This page is <strong>not</strong> a recommendation to deploy FF3-1. NIST is dropping it
-        from the draft revision that proposed it; it was never published in a final standard. The demo keeps FF3-1 running so you can see the construction that broke sitting next to the
-        one that did not — which teaches far more about small-domain ciphers than a working example alone would.</p>
+        <p class="scope-lede">FF3-1 appeared in an earlier draft and never became a final NIST standard.
+        The second public draft of Revision 1 keeps FF1 with stricter parameters. FF1 still has small-domain security limits.
+        The comparison shows how the two modes preserve format. It does not establish their security for a particular deployment.</p>
 
         <ol class="scope-timeline">
           <li>
@@ -967,12 +967,11 @@ function template(): string {
           </li>
           <li>
             <span class="scope-when">2017 &ndash; 2018</span>
-            <strong>The attacks land.</strong> Durak and Vaudenay break FF3 outright in
-            <em>Breaking the FF3 Format-Preserving Encryption Standard Over Small Domains</em> (CRYPTO 2017):
-            against a Feistel half-domain of size N, message recovery takes on the order of
-            N<sup>11/6</sup> chosen plaintexts and N<sup>5</sup> time — practical at exactly the domain sizes
-            FPE is reached for. Hoang, Tessaro and Trieu, <em>The Curse of Small Domains</em> (CRYPTO 2018),
-            push known-plaintext message recovery against both FF1 and FF3 down to domains as small as 8 bits.
+            <strong>Research exposes limits on small domains.</strong> Durak and Vaudenay experimentally broke
+            original FF3 on small domains. <a href="https://csrc.nist.gov/News/2017/Recent-Cryptanalysis-of-FF3">NIST's 2017 note</a>
+            explains that practicality depends on the ciphertext samples available.
+            Hoang, Tessaro and Trieu's later study covers FF1 as well as FF3. Its concrete results depend on
+            the domain size and the samples and tweaks in the study.
           </li>
           <li>
             <span class="scope-when">February 2019</span>

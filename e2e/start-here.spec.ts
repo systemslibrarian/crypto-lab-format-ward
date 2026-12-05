@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('checksum badges describe each value and retire when the input changes', async ({ page }) => {
@@ -45,4 +46,18 @@ test('the paper attack and browser codebook keep distinct models', async ({ page
     await expect(boundary).toContainText(text);
   }
   await expect(page.getByText("within this demo's 100,000-query run budget", { exact: false })).toBeAttached();
+});
+
+test('the scope separates retained FF1 from a security guarantee', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  await expect(page.locator('.cl-hero-desc')).toContainText('stay within the chosen alphabet');
+  const scope = page.locator('#mode-scope');
+  await expect(scope).toContainText('FF1 still has small-domain security limits.');
+  await expect(scope.getByRole('link', { name: /NIST.s 2017 note/ })).toHaveAttribute(
+    'href', 'https://csrc.nist.gov/News/2017/Recent-Cryptanalysis-of-FF3',
+  );
+  const { violations } = await new AxeBuilder({ page }).include('#mode-scope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
