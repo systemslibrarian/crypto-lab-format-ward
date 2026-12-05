@@ -33,10 +33,14 @@ test('codebook recovery reads out the defender secret with no key', async ({ pag
 test('feasibility numbers are computed and flag sub-floor domains', async ({ page }) => {
   await page.goto('.');
 
-  // 4-digit domain (10,000) is below the NIST 10^6 floor.
+  // 4-digit domain (10,000) is below the proposed FF1 minimum.
   await page.locator('#attack-length').selectOption('4');
   await expect(page.locator('#feas-codebook')).toContainText(/10,000 queries/);
   await expect(page.locator('#feas-codebook')).toContainText(/within this demo's 100,000-query run budget/);
-  await expect(page.locator('#feas-floor')).toContainText(/NO/);
+  await expect(page.locator('#feas-floor')).toContainText('10,000 is below the proposed FF1 minimum of 1,000,000 values.');
+  await expect(page.locator('.attack-feasibility')).toContainText('Meets the 2025 draft FF1 minimum');
+  await page.locator('#attack-length').selectOption('3');
+  await expect(page.locator('#feas-floor')).toContainText('1,000 is below the proposed FF1 minimum of 1,000,000 values.');
+  await expect(page.locator('#attack-status')).toHaveText('Idle.');
   await expect(page.locator('#feas-beyne')).toContainText(/2\^23|8,388,608/);
 });

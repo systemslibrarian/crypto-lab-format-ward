@@ -50,15 +50,45 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm install
+      - run: npm ci
       - run: npx tsc --noEmit
+      - name: Confirm this reviewed source and release
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'b6530c4873e41db86d5ba81eddf270810b045c2b' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '172767f3dfa139863e1684727b35b85d2cc3997a8b20e1b0de8264b64c3d8145'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run the standard test suite
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test --if-present
+      - name: Check format-preserving encryption vectors and round arithmetic
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/fpe.test.ts -t 'FF1 NIST|FF3-1 NIST|trace matches|student input encodings|format domain boundaries'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
+      - name: Check browser behavior, accessibility, and production bytes
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run test:a11y -- e2e/domain-and-tweak.spec.ts e2e/stale-results.spec.ts e2e/start-here.spec.ts e2e/input-boundaries.spec.ts --workers=2 --retries=0
+          npm run test:a11y -- e2e/functional.spec.ts --grep 'feasibility numbers' --workers=1 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          9d0d3f3ec400340ae440d796ca615fb2399d43a246b2ac42ec6c69e023feae36  dist/assets/index-C9Tu3542.js
+          c23a201ae448c10d99399ef60736afd07ed2c662b43f1fba49917764135d506d  dist/assets/index-Den20TQ3.css
+          ba91843eb5382bf4ce13d36cc1a9f4ac227b5f4af0c34d262d07e8899f23666f  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

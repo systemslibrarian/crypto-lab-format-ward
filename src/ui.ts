@@ -1100,7 +1100,7 @@ function template(): string {
         <h3 class="sub-h">The numbers, computed for these parameters</h3>
         <dl class="attack-rows attack-feasibility">
           <div><dt>Codebook cost (queries = domain size)</dt><dd id="feas-codebook" class="mono">—</dd></div>
-          <div><dt>Clears the NIST 10<sup>6</sup> floor?</dt><dd id="feas-floor" class="mono">—</dd></div>
+          <div><dt>Meets the 2025 draft FF1 minimum of 10<sup>6</sup> values?</dt><dd id="feas-floor" class="mono">—</dd></div>
           <div><dt>Beyne (2021) FF3-1 distinguisher (cited)</dt><dd id="feas-beyne" class="mono">—</dd></div>
         </dl>
       </section>
@@ -1529,7 +1529,7 @@ function renderFeasibility(length: number): void {
     "feas-floor",
     f.meetsNistFloor
       ? `yes (${nf.format(f.domainSize)} ≥ ${nf.format(f.nistFloor)})`
-      : `NO — ${nf.format(f.domainSize)} is below ${nf.format(f.nistFloor)}; the standard forbids this domain`,
+      : `NO — ${nf.format(f.domainSize)} is below the proposed FF1 minimum of ${nf.format(f.nistFloor)} values.`,
   );
   setText("feas-beyne", `≈ ${nf.format(f.beyneQueries)} chosen queries (2^23) — not run here`);
 }
