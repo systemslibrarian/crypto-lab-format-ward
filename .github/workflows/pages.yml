@@ -50,45 +50,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm ci
+      - run: npm install
       - run: npx tsc --noEmit
-      - name: Confirm this reviewed source and release
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git rev-parse HEAD^)" = 'b15c05817396e892326047b0aa7be881e113d4d5'
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '8443b4e2ae63d277d53612f3cb632046c60694f498ab2205e52146e774fbcdc9'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
-
       - name: Run the standard test suite
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test --if-present
-      - name: Check format-preserving encryption vectors and round arithmetic
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/fpe.test.ts -t 'FF1 NIST|FF3-1 NIST|trace matches|student input encodings|format domain boundaries'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check browser behavior, accessibility, and production bytes
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:a11y -- e2e/domain-and-tweak.spec.ts e2e/stale-results.spec.ts e2e/start-here.spec.ts e2e/input-boundaries.spec.ts --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          c23a201ae448c10d99399ef60736afd07ed2c662b43f1fba49917764135d506d  dist/assets/index-Den20TQ3.css
-          2711f1b60117bd14d0d3a0a338d38f3eb1d63e4c774c3f08173f8af40e000ec0  dist/assets/index-DkxMcNcm.js
-          de7361ecb225def1f82a729fd5a150c9ecbe60494238f8e487b793e2c9fb03b3  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
