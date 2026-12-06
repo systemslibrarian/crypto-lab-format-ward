@@ -137,7 +137,7 @@ const STATES: State[] = [
       await expect(page.locator('#start-luhn-badge')).toContainText(/Luhn/);
       await page.locator('#start-tweak-toggle').check();
       await expect(page.locator('#start-cipher-annot')).toContainText('tweak on');
-      await expect(page.locator('#start-status')).toContainText('Encrypted with a tweak');
+      await expect(page.locator('#start-status')).toContainText('Encrypted with the fixed example tweak');
     },
   },
   {

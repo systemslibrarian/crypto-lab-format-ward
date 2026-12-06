@@ -222,7 +222,7 @@ function wireStartHere(): void {
       setText(
         "start-status",
         useTweak
-          ? "Encrypted with a tweak. Toggle it off and rerun to compare the two outputs."
+          ? "Encrypted with the fixed example tweak. Toggle it off and rerun to compare with the empty tweak."
           : "Same length, same character set — that is format preservation. Now toggle the tweak."
       );
     } catch (error) {
@@ -1131,7 +1131,7 @@ function template(): string {
 
       <section class="panel start-here" aria-labelledby="start-heading">
         <h2 id="start-heading">Start here — the whole idea in one encrypt</h2>
-        <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit input encrypts to a 16-digit output. Type a card number, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
+        <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit input encrypts to a 16-digit output. Enter a fictional 16-digit value, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
         <div class="field">
           <label for="start-plain">A 16-digit number</label>
           <input id="start-plain" type="text" inputmode="numeric" pattern="[0-9 ]{16,19}" autocomplete="off" value="4111 1111 1111 1111" />
@@ -1139,7 +1139,7 @@ function template(): string {
         <div class="field toggle-field">
           <label class="toggle-label" for="start-tweak-toggle">
             <input id="start-tweak-toggle" type="checkbox" />
-            <span>Add a per-record <em>tweak</em> <span class="hint">(a public label for comparing inputs with different tweaks)</span></span>
+            <span>Use the fixed example <em>tweak</em> <span class="hint">(the same public value is reused whenever this box is checked)</span></span>
           </label>
         </div>
         <button id="start-run" type="button">Encrypt (FF1)</button>

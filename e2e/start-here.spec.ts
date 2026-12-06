@@ -89,3 +89,25 @@ test('the historical comparison identifies the draft and scopes its evidence', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+
+test('the on-ramp identifies its fixed example tweak and repeats deterministically', async ({ page }) => {
+  await page.goto('./');
+  const tweak = page.locator('#start-tweak-toggle');
+  const output = page.locator('#start-cipher-out');
+  const run = page.locator('#start-run');
+  await expect(tweak).toHaveAccessibleName(/fixed example tweak/);
+  await tweak.check();
+  await expect(output).toHaveText('—');
+  await run.click();
+  await expect(page.locator('#start-status')).toContainText('fixed example tweak');
+  await expect(output).toHaveText(/^[0-9]{16}$/);
+  const first = await output.textContent();
+  await tweak.uncheck();
+  await expect(output).toHaveText(/^[0-9]{16}$/);
+  await expect(page.locator('#start-cipher-annot')).not.toContainText('tweak on');
+  await tweak.check();
+  await expect(output).toHaveText(first!);
+  await page.locator('#start-plain').fill('0000000000000008');
+  await expect(output).toHaveText('—');
+});
