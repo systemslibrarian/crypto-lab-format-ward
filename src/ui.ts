@@ -959,8 +959,8 @@ function template(): string {
 
         <ol class="scope-timeline">
           <li>
-            <span class="scope-when">March 2016</span>
-            <strong><a href="https://csrc.nist.gov/pubs/sp/800/38/g/final" target="_blank" rel="noopener">SP 800-38G</a>
+            <span class="scope-when">2016 (updated in August)</span>
+            <strong><a href="https://csrc.nist.gov/pubs/sp/800/38/g/upd1/final" target="_blank" rel="noopener">SP 800-38G</a>
             — final, and still the only finished version.</strong>
             Specifies <strong>FF1</strong> and <strong>FF3</strong>. Requires a domain of only
             radix<sup>minlen</sup> &ge; 100, with 1,000,000 merely recommended.
@@ -982,11 +982,10 @@ function template(): string {
           </li>
           <li>
             <span class="scope-when">2021</span>
-            <strong>FF3-1 falls as well.</strong> Tim Beyne, <em>Linear Cryptanalysis of FF3-1 and FEA</em>
+            <strong>A weakness in FF3-1’s tweak schedule.</strong> Tim Beyne, <em>Linear Cryptanalysis of FF3-1 and FEA</em>
             (CRYPTO 2021), attacks the alternating round-tweak <em>schedule</em> rather than the tweak's size.
             FF3-1 on six-digit decimal values can be distinguished from an ideal tweakable block cipher with
-            advantage at least 1/10 using about 2<sup>23</sup> encryption queries — roughly eight million, which
-            is an afternoon on a laptop. In the paper the Feistel half has size N = 1000, so the domain is
+            advantage at least 1/10 in the paper’s chosen-query model. A query count alone gives no elapsed time for a particular device or service. In the paper the Feistel half has size N = 1000, so the domain is
             N<sup>2</sup> = 10<sup>6</sup>: Beyne's worked example sits <em>at</em> the 10<sup>6</sup> floor
             Rev. 1 would later make a requirement, not below it. Shrinking the tweak had patched the wrong
             parameter.
@@ -1001,8 +1000,7 @@ function template(): string {
             The same draft makes radix<sup>minlen</sup> &ge; 1,000,000 a <em>requirement</em> rather than a
             recommendation, disallows building the round function from the inverse AES cipher, and disallows
             floating-point arithmetic. Comments closed 4 April 2025. Because Rev. 1 is still a draft, the 2016
-            document remains the last final text — which is why FF3 is currently both "in the standard" and
-            "known broken."
+            document remains the latest final recommendation. Its inclusion of FF3 predates the research described above.
           </li>
         </ol>
 
@@ -1045,8 +1043,7 @@ function template(): string {
           the source field's shape. This is what most
           "format-preserving" requirements actually want.</li>
           <li><strong>If you need determinism without a vault, use a deterministic AEAD such as AES-SIV</strong>
-          (RFC 5297). It still leaks equality — inherent to determinism — but it is not a small-domain construction,
-          so it inherits none of the problems above.</li>
+          (RFC 5297). It authenticates the ciphertext and associated data. In deterministic mode, repeated plaintext and associated data under the same key produce identical output. Ciphertext length can also reveal plaintext length. Use that mode only when the application can accept this leakage.</li>
           <li><strong>If the format genuinely cannot change, evaluate FF1</strong>, with a domain of at least
           10<sup>6</sup>, distinct per-instance tweaks where the application permits them, and explicit limits on guesses
           and oracle access. FF1 is the only method the 2025 Rev. 1 draft retains. Clearing its parameter floor is
@@ -1058,17 +1055,12 @@ function template(): string {
       <section class="panel attack-lab" aria-labelledby="attack-heading">
         <h2 id="attack-heading">Live: break FF3-1 by codebook recovery</h2>
         <p class="callout">
-          The timeline above <em>describes</em> the break. This runs one. A defender encrypts a
-          secret value with real FF3-1 under a random key and tweak the attacker never sees; the
-          attacker gets only the ciphertext and an encryption oracle (the same key + tweak, key
-          unknown — exactly a tokenization API). It enumerates the whole small domain, builds the
-          plaintext&rarr;ciphertext codebook, and reads off the secret. No key, no cryptanalysis.
+          This demonstration assumes a toy service that encrypts every requested value in a tiny domain with the same key and tweak. It illustrates the effect of a fixed encryption context and unrestricted access. Real tokenization services can use randomized tokens or different access and rate limits.
         </p>
         <p class="hint">
           <strong>Honest scale and model.</strong> The <em>specific</em> Beyne
           cryptanalysis of FF3-1's alternating tweak schedule needs selected families of tweaks and about
-          2<sup>23</sup> (≈8 million) chosen queries for its six-digit distinguisher — hours of AES, out of browser
-          reach, so it is cited, not run. The runnable exhibit below is a separate generic, fixed-tweak codebook
+          2<sup>23</sup> chosen queries for its six-digit distinguisher. The paper reports this query count for its model. This exhibit provides no timing benchmark for it. The runnable exhibit below is a separate generic, fixed-tweak codebook
           attack. This page caps that teaching run at 100,000 possible inputs. The draft's
           <em>≥10<sup>6</sup></em> rule is a parameter floor, not a claim that one million queries are universally
           infeasible. Everything below uses the real FF3-1 primitive; nothing is hardcoded.
@@ -1112,10 +1104,10 @@ function template(): string {
             <dt>Domain</dt><dd>The set of all length-N strings over the alphabet. Domain size = radix<sup>N</sup>. Small domains leak.</dd>
             <dt>Tweak</dt><dd>A public, per-context value that diversifies the output without being a secret. Changing the tweak can change the output for the same key and plaintext. Different tweaks can also produce the same ciphertext.</dd>
             <dt>Feistel network</dt><dd>Encryption structure that splits the input into two halves (A | B), applies a keyed round function, swaps, and repeats. Reversible by design.</dd>
-            <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. Here: AES-CBC-MAC over a formatted block, reduced mod radix<sup>m</sup>, then added to one half.</dd>
+            <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. FF1 uses a CBC-MAC-based PRF and expands its output before the modular addition. FF3-1 applies AES to a different round input.</dd>
             <dt>Rounds</dt><dd>FF1 uses 10 rounds. FF3-1 uses 8 rounds with a 56-bit tweak split into two halves.</dd>
             <dt>AES-256</dt><dd>The 256-bit-key block cipher used inside the round function. WebCrypto provides the AES primitive used here.</dd>
-            <dt>Equality leak</dt><dd>Because FPE is deterministic on (key, tweak), identical plaintexts always produce identical ciphertexts — frequency analysis still works.</dd>
+            <dt>Equality leak</dt><dd>With the same algorithm, domain, key and tweak, identical plaintexts give identical ciphertexts. Repeated ciphertexts can expose how often values occur in that fixed context.</dd>
           </dl>
         </details>
       </section>
@@ -1124,7 +1116,7 @@ function template(): string {
         <p class="warning" role="note">Security note: FF3-1 is removed from Draft SP 800-38G Rev. 1 and must not be used
         in new systems. Use FF1 (domain &ge; 10<sup>6</sup>), or better, one of the alternatives in the Scope section above.</p>
         <p>Primary sources:
-          <a href="https://csrc.nist.gov/pubs/sp/800/38/g/final" target="_blank" rel="noopener">SP 800-38G (2016, final)</a> ·
+          <a href="https://csrc.nist.gov/pubs/sp/800/38/g/upd1/final" target="_blank" rel="noopener">SP 800-38G (2016, final)</a> ·
           <a href="https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd" target="_blank" rel="noopener">Draft SP 800-38G Rev. 1, 2nd public draft (Feb 2025)</a> ·
           <a href="https://eprint.iacr.org/2017/521" target="_blank" rel="noopener">Durak &amp; Vaudenay, CRYPTO 2017</a> (breaks FF3) ·
           <a href="https://eprint.iacr.org/2018/556" target="_blank" rel="noopener">Hoang, Tessaro &amp; Trieu, CRYPTO 2018</a> (small domains) ·
@@ -1255,8 +1247,7 @@ function template(): string {
 
         <article class="panel" aria-labelledby="panel3-heading">
           <h3 id="panel3-heading">Panel 3 — FF1 vs FF3-1 Comparison</h3>
-          <p class="callout"><strong>FF1 is the only method NIST still specifies. FF3-1 is removed from Draft
-          SP 800-38G Rev. 1 — it is here as a broken-construction exhibit, not as an option.</strong> Run both and
+          <p class="callout"><strong>The 2025 second public draft retains FF1 and drops FF3-1. The 2016 final recommendation specifies FF1 and the original FF3. This comparison keeps FF3-1 as a historical exhibit.</strong> Run both and
           note that they are equally convincing to look at: the output of a broken cipher is indistinguishable from
           the output of a sound one by eye. That is the point of the panel.</p>
           <p class="callout">Round structure, and why it matters: FF1 uses 10 rounds and mixes the full tweak, the

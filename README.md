@@ -29,14 +29,14 @@ The page opens with a **Scope** section that states the standardization status b
 A progressive on-ramp and three teaching exhibits go further than the standard FPE black box:
 
 1. **Start here — the whole idea in one encrypt**: a minimal first contact with no keys or hex. Type a 16-digit number, press Encrypt, and see the ciphertext side by side with the plaintext, annotated with length and character set. The Luhn badge checks the ciphertext separately. Both `4111111111111111` and `4111111111111112` fit the 16-digit format, but only the first passes Luhn. These are worksheet examples, not an encryption pair. Use the tweak toggle to compare outputs. Different tweaks can produce the same ciphertext. Keys, FF3-1, and raw tweak-hex fields are deferred to a collapsed "Advanced" note and the panels below.
-2. **Inside FF1 — Feistel Round Walkthrough**: traces a real encryption through all 10 rounds. Beyond the full state table, it adds (a) a plain-language gloss of the split parameters n/u/v/b/d, (b) a "Watch the swap" stage that animates the A | B halves round by round with changed digits pulsing and a step/play control, and (c) a "Zoom into one round" mini-pipeline that shows exactly how Y is produced — B's digits → packed bytes → the AES round function (CBC-MAC) → the keystream S → Y → the `(A + Y) mod r^m` addition rendered as a real column sum with the modular wrap struck through. Every value shown is the actual traced integer from the live encryption (guarded by a unit test), so the mechanism is observable, not asserted.
+2. **Inside FF1 — Feistel Round Walkthrough**: traces a real encryption through all 10 rounds. Beyond the full state table, it adds (a) a plain-language gloss of the split parameters n/u/v/b/d, (b) a "Watch the swap" stage that animates the A | B halves round by round with changed digits pulsing and a step/play control, and (c) a "Zoom into one round" mini-pipeline that shows exactly how Y is produced — B's digits → packed bytes → the AES round function (CBC-MAC) → the temporary byte string S → Y → the `(A + Y) mod r^m` addition rendered as a real column sum with the modular wrap struck through. Every value shown is the actual traced integer from the live encryption (guarded by a unit test), so the mechanism is observable, not asserted.
 3. **Failure Lab — Why FPE Still Leaks**: three interactive demos that make the security caveats concrete — (a) the equality leak (same plaintext + same key + same tweak → same ciphertext, so frequency analysis still works), (b) the two-tweak comparison (two independent uniform decimal strings differ at 90% of positions in expectation, while the display counts the changes in one observed pair), and (c) a domain-size calculator that reports two separate boundaries: whether enumeration fits this page's 100,000-query teaching budget, and whether the parameters clear the Draft SP 800-38G Rev. 1 floor of radix^minlen >= 1,000,000 that this demo enforces. Neither boundary is a security theorem. (The Panel 2 postal-code option sits just under the standards floor at 10^5 and is deliberately kept as a rejection exhibit.)
 
 An inline glossary near the top of the page defines radix, tweak, domain, Feistel network, round function, and equality leak so the jargon does not stand between the reader and the demo.
 
 ## What Can Go Wrong
 
-- FF3-1 is broken, not merely "reduced margin": Beyne's linear cryptanalysis (CRYPTO 2021) distinguishes FF3-1 on six-digit decimal values from an ideal tweakable block cipher with advantage at least 1/10 using about 2^23 encryption queries, and NIST removed the mode in response. In the paper N is the Feistel half-size and N^2 the domain, so that worked example (N = 1000) is a 10^6-value domain — exactly the floor Rev. 1 would later make a requirement, not something below it. Note the common misattribution: Durak-Vaudenay (2017) broke FF3, the 64-bit-tweak original, and FF3-1 was the *response* to that paper — citing it as the reason FF3-1 is unsafe gets the history backwards.
+- Beyne’s FF3-1 result is specific to its query model. The linear cryptanalysis (CRYPTO 2021) distinguishes FF3-1 on six-digit decimal values from an ideal tweakable block cipher with advantage at least 1/10 using about 2^23 encryption queries, and NIST dropped the mode from its second public draft. The query count is not a laptop benchmark. In the paper N is the Feistel half-size and N^2 the domain, so that worked example (N = 1000) is a 10^6-value domain — exactly the floor Rev. 1 would later make a requirement, not something below it. Note the common misattribution: Durak-Vaudenay (2017) broke FF3, the 64-bit-tweak original, and FF3-1 was the *response* to that paper — citing it as the reason FF3-1 is unsafe gets the history backwards.
 - Invalid FF3-1 tweak length: FF3-1 requires a 56-bit tweak (7 bytes or 14 hex characters), and wrong length causes incorrect operation and non-interoperable ciphertext.
 - Small-domain leakage risk: small or highly structured domains can make guessing and statistical recovery materially easier for format-preserving modes.
 - Deterministic equality leakage from key and tweak reuse: reusing the same key and tweak over repeated identifiers can reveal when plaintext values repeat.
@@ -46,11 +46,11 @@ An inline glossary near the top of the page defines radix, tweak, domain, Feiste
 
 | Date | Document | What it says |
 |---|---|---|
-| March 2016 | [SP 800-38G](https://csrc.nist.gov/pubs/sp/800/38/g/final) — **final**, still the last finished text | Specifies **FF1** and **FF3**. Domain floor only radix^minlen >= 100; 10^6 merely recommended. |
+| 2016 (updated in August) | [SP 800-38G](https://csrc.nist.gov/pubs/sp/800/38/g/upd1/final) — **final**, still the last finished text | Specifies **FF1** and **FF3**. Domain floor only radix^minlen >= 100; 10^6 merely recommended. |
 | Feb 2019 | SP 800-38G Rev. 1, initial public draft | Cuts FF3's tweak from 64 to 56 bits and renames it **FF3-1**, responding to Durak-Vaudenay. FF3-1 has therefore only ever existed inside a draft. |
 | Feb 2025 | [SP 800-38G Rev. 1, 2nd public draft](https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd) — **current** | **Removes FF3 and FF3-1.** NIST: "The encryption method FF3 is no longer specified", because "Beyne described a weakness in the tweak schedule that affected both FF3 and FF3-1 but not FF1." Abstract now reads "This recommendation specifies the FF1 method" — singular. Also makes radix^minlen >= 1,000,000 a *requirement*, and disallows both the inverse AES cipher function and floating-point arithmetic. Comments closed 4 April 2025. |
 
-Because Rev. 1 is still a draft, FF3 is simultaneously "in the current standard" and "known broken" — which is exactly why this demo states the status rather than implying the standard settles it. This code enforces the proposed minimum of one million possible values. Meeting that parameter floor alone gives no security guarantee for a use case. FF3-1 also limits each half to a 96-bit numeral, so at radix 10 its maximum input is 56 digits.
+The 2016 final recommendation still lists the original FF3. The later research prompted NIST to drop both variants from the current revision draft. This code enforces the proposed minimum of one million possible values. Meeting that parameter floor alone gives no security guarantee for a use case. FF3-1 also limits each half to a 96-bit numeral, so at radix 10 its maximum input is 56 digits.
 
 The cryptanalysis, with what each paper actually claims:
 
@@ -62,7 +62,7 @@ The cryptanalysis, with what each paper actually claims:
 
 - OpenText Voltage SecureData: this platform documents deployment of NIST-style format-preserving encryption to protect structured enterprise fields.
 - Protegrity data protection platform: Protegrity materials describe FPE-based protection and tokenization patterns for regulated structured data.
-- Bouncy Castle cryptography library: production JVM systems use its FF1 and FF3-1 engines when implementing standards-aligned FPE in application stacks. That FF3-1 engines remain widely shipped is the practical problem — library availability outlived the mode's standardization.
+- Bouncy Castle cryptography library: production JVM systems can access FF1 and FF3-1 implementations. Library availability does not make FF3-1 a final NIST standard.
 
 ## How to Run Locally
 
@@ -76,7 +76,7 @@ npm run dev
 ## Related Demos
 
 - [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — ECIES / RSA-OAEP / AES-256-GCM, hybrid encryption for the same data-protection space.
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM and AES-CBC, the authenticated-encryption modes FPE deliberately is not.
+- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM provides authenticated encryption. AES-CBC by itself provides confidentiality only.
 - [crypto-lab-envelope-kms](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) — AES key wrap and DEK/KEK key rotation for managing the keys FPE depends on.
 - [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — ChaCha20 stream encryption and nonce-reuse pitfalls.
 

@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settle } from './gate';
 import { expect, test } from '@playwright/test';
 
 test('checksum badges describe each value and retire when the input changes', async ({ page }) => {
@@ -58,6 +59,33 @@ test('the scope separates retained FF1 from a security guarantee', async ({ page
     'href', 'https://csrc.nist.gov/News/2017/Recent-Cryptanalysis-of-FF3',
   );
   const { violations } = await new AxeBuilder({ page }).include('#mode-scope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
+test('the historical comparison identifies the draft and scopes its evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const scope = page.locator('#mode-scope');
+  const comparison = page.locator('[aria-labelledby="panel3-heading"]');
+  await expect(scope).toContainText('A query count alone gives no elapsed time');
+  await expect(scope).toContainText('Repeated plaintext and associated data', { ignoreCase: true });
+  await expect(scope.getByRole('link', { name: 'SP 800-38G', exact: true })).toHaveAttribute(
+    'href', 'https://csrc.nist.gov/pubs/sp/800/38/g/upd1/final',
+  );
+  await expect(comparison).toContainText('The 2025 second public draft retains FF1');
+  await expect(comparison).toContainText('The 2016 final recommendation specifies FF1 and the original FF3');
+  await expect(page.locator('#attack-output')).toBeHidden();
+
+  await page.locator('#cmp-plain').fill('00123456');
+  await page.locator('#cmp-run').click();
+  await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{8}$/);
+  await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{8}$/);
+  await page.locator('#cmp-plain').fill('00123457');
+  await expect(page.locator('#cmp-ff1-out')).toHaveText('-');
+  await expect(page.locator('#cmp-ff3-out')).toHaveText('-');
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).include('#mode-scope').include('[aria-labelledby="panel3-heading"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
