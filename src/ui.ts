@@ -909,8 +909,8 @@ function wireFailLab(): void {
       : `about ${digits[0]}.${digits.slice(1, 3)} × 10^${digits.length - 1}`;
     const budget = size <= BigInt(DEMO_QUERY_BUDGET) ? "Within" : "Outside";
     const gate = size < MIN_DOMAIN_SIZE
-      ? "REJECTED by this demo for falling below the Draft SP 800-38G Rev. 1 minimum of 1,000,000."
-      : "Meets the Draft SP 800-38G Rev. 1 minimum domain size. Other parameter requirements still apply.";
+      ? "REJECTED by this demo for falling below the proposed FF1 minimum of 1,000,000 in the 2025 second public draft."
+      : "Meets the proposed FF1 minimum domain size in the 2025 second public draft. Other parameter requirements still apply.";
 
     setText(
       "fail-dom-out",
@@ -1016,12 +1016,11 @@ function template(): string {
           and is done — no cryptanalysis required. Rev. 1 promotes the 10<sup>6</sup> floor from advice to a rule,
           but the 2016 recommendation also says to limit attacker guesses. The floor is a minimum parameter rule,
           not a proof that every larger domain defeats enumeration or other attacks.</li>
-          <li><strong>Feistel rounds are weak when the halves are tiny.</strong> A Feistel network's security
-          argument (Luby&ndash;Rackoff and its successors) is asymptotic in the half-width. Split a 6-digit value and
-          each half carries about 10 bits, so the round function is a pseudorandom function on a 1000-element set.
-          Eight or ten rounds of that does not converge on a random permutation the way ten AES rounds do on 128
-          bits — a measurable distinguishing advantage survives, and measurable advantage is what
-          Durak&ndash;Vaudenay and Beyne convert into recovered plaintext.</li>
+          <li><strong>Smaller halves give security bounds less room.</strong> In a six-digit decimal
+          example each three-digit half has 1,000 values, about 10 bits. A round count alone gives
+          no security estimate. The security analysis depends on the half-domain size, the number
+          of queries, and which inputs and tweaks the threat model allows. Studies of specific FPE
+          modes show why those distinctions matter.</li>
           <li><strong>The tweak schedule is itself an attack surface.</strong> This is the specific thing that killed
           FF3-1, and the part most summaries miss. FF3 and FF3-1 split the tweak into two halves and use them on
           alternating rounds, XORing in only the round number. That regularity lets an attacker line up encryptions

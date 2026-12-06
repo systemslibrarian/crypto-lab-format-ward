@@ -15,10 +15,11 @@ test('domain size uses whole inputs and the two independent classroom cutoffs', 
   await expect(result).toContainText('10^5 = 100,000');
   await expect(result).toContainText('Within this lesson’s 100,000-query budget');
   await expect(result).toContainText('REJECTED');
+  await expect(result).toContainText('proposed FF1 minimum of 1,000,000 in the 2025 second public draft');
   await length.fill('6');
   await expect(result).toContainText('10^6 = 1,000,000');
   await expect(result).toContainText('Outside this lesson’s 100,000-query budget');
-  await expect(result).toContainText('Meets the Draft');
+  await expect(result).toContainText('Meets the proposed FF1 minimum domain size in the 2025 second public draft.');
   await radix.fill('10.5');
   await expect(result).toHaveText(/Enter whole numbers/);
   await radix.fill('65536');

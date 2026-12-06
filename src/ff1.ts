@@ -212,10 +212,9 @@ export const MIN_DOMAIN_SIZE = 1_000_000n;
 function assertMinimumDomain(radix: number, n: number): void {
   if (powBigInt(BigInt(radix), n) < MIN_DOMAIN_SIZE) {
     throw new Error(
-      `Domain too small: ${radix}^${n} is below the Draft SP 800-38G Rev. 1 ` +
-        `minimum of 1,000,000 (radix^minlen >= 10^6). The original SP 800-38G ` +
-        `allowed 100; Rev. 1 raised it because small domains fall to codebook ` +
-        `recovery and to the Durak-Vaudenay / Hoang-Tessaro-Trieu attacks.`
+      `Domain too small: ${radix}^${n} is below the proposed FF1 minimum of ` +
+        `1,000,000 values in the 2025 second public draft of SP 800-38G Rev. 1. ` +
+        `This is a parameter floor.`
     );
   }
 }

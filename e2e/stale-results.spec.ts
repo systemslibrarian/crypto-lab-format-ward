@@ -13,7 +13,7 @@ import AxeBuilder from '@axe-core/playwright';
 const PLACEHOLDER = '-';
 
 test('the masked panel retires its result when the input changes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   // The panel ships the SSN format with a synthetic 123-45-6789 example.
   await page.click('#mask-run');
   await expect(page.locator('#mask-status')).toContainText('Done.');
@@ -28,7 +28,7 @@ test('the masked panel retires its result when the input changes', async ({ page
 });
 
 test('the custom-alphabet panel retires its result and symbol count', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.click('#custom-run');
   await expect(page.locator('#custom-status')).toContainText('Done.');
   const count = await page.locator('#custom-len').textContent();
@@ -43,7 +43,7 @@ test('the custom-alphabet panel retires its result and symbol count', async ({ p
 });
 
 test('the comparison panel retires both ciphertexts and both timings', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.click('#cmp-run');
   await expect(page.locator('#cmp-status')).toContainText('Done.');
   expect(await page.locator('#cmp-ff1-out').textContent()).not.toBe(PLACEHOLDER);

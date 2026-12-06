@@ -10,7 +10,7 @@ Format Ward is a browser demo of format-preserving encryption using FF1 and FF3-
 
 This demo is for learning what format-preserving encryption is, why it is structurally hard, and why FF3-1 did not survive. It is not a recommendation to deploy FPE.
 
-- Understanding the small-domain problem: why a cipher whose domain is 10^6 values cannot borrow AES's security argument, and why Feistel round counts that suffice at 128 bits do not suffice at 20.
+- Understanding the small-domain problem: why a six-digit decimal domain has only 1,000 possible values per three-digit half, and why the domain, permitted queries, and tweak model matter when interpreting security bounds.
 - Reading the cryptanalysis: the demo names the three papers that moved the standard (Durak-Vaudenay 2017, Hoang-Tessaro-Trieu 2018, Beyne 2021) and states what each actually claims, so the citations are checkable rather than folklore.
 - Evaluating an existing FPE deployment: if you already run FF3-1 in production, the Scope section states what is now known about it and what to migrate to.
 - Custom in-domain identifiers: the custom alphabet flow demonstrates FF1 over non-decimal symbol sets while preserving exact message length.

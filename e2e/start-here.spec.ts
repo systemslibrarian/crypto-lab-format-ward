@@ -55,6 +55,8 @@ test('the scope separates retained FF1 from a security guarantee', async ({ page
   await expect(page.locator('.cl-hero-desc')).toContainText('stay within the chosen alphabet');
   const scope = page.locator('#mode-scope');
   await expect(scope).toContainText('FF1 still has small-domain security limits.');
+  await expect(scope).toContainText('each three-digit half has 1,000 values');
+  await expect(scope).toContainText('A round count alone gives no security estimate');
   await expect(scope.getByRole('link', { name: /NIST.s 2017 note/ })).toHaveAttribute(
     'href', 'https://csrc.nist.gov/News/2017/Recent-Cryptanalysis-of-FF3',
   );

@@ -249,15 +249,14 @@ describe("input validation and edge cases", () => {
     await expect(ff1Encrypt(key, 3, [0, 1, 2, 0], new Uint8Array())).rejects.toThrow(/Domain too small/);
   });
 
-  it("rejects a domain that cleared the retired 100 bound but not Rev. 1's 10^6", async () => {
-    // A 5-digit postal code: 10^5 = 100,000. Legal under the original
-    // SP 800-38G (>= 100), illegal under Draft SP 800-38G Rev. 1 (>= 1,000,000).
-    // This is the boundary the demo's ZIP exhibit sits on.
+  it("rejects a 100,000-value domain and identifies each mode’s draft", async () => {
     const key = await importAesKeyFromHex("2b7e151628aed2a6abf7158809cf4f3c");
     const key3 = await importFf3KeyFromHex("2de79d232df5585d68ce47882ae256d6");
-    await expect(ff1Encrypt(key, 10, [1, 2, 3, 4, 5], new Uint8Array())).rejects.toThrow(/Domain too small/);
+    await expect(ff1Encrypt(key, 10, [1, 2, 3, 4, 5], new Uint8Array())).rejects.toThrow(
+      /proposed FF1 minimum .*2025 second public draft/
+    );
     await expect(ff3_1Encrypt(key3, 10, [1, 2, 3, 4, 5], hexToBytes("d8e7920afa330a"))).rejects.toThrow(
-      /Domain too small/
+      /FF3-1 minimum .*2019 initial public draft.*2025 second public draft no longer specifies FF3-1/
     );
   });
 
