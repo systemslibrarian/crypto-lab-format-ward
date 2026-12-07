@@ -1198,3 +1198,6 @@ textarea {
 #swap-or-not-contrast th, #swap-or-not-contrast td { padding: .35rem .5rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
 #swap-or-not-contrast th[scope="col"]:first-child, #swap-or-not-contrast th[scope="row"] { text-align: left; }
 #swap-or-not-contrast caption { text-align: left; color: var(--muted); padding-bottom: .4rem; }
+/* This page styles every <button> full-width with a top margin. Undo that inside
+   the shared runner, at zero specificity, so the runner's own layout rules win. */
+:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }

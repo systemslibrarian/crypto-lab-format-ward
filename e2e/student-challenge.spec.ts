@@ -93,6 +93,14 @@ test.describe('message-recovery challenge', () => {
       await page.setViewportSize(viewport);
       await boot(page, 'dark');
       await page.locator('#attack-challenge').scrollIntoViewIfNeeded();
+      // The page's own global control styles must not break the runner's layout:
+      // the code label keeps a readable width and no control sits on top of it.
+      const label = await page.locator('#student-code-label').boundingBox();
+      const reset = await page.locator('#student-reset').boundingBox();
+      if (!label || !reset) throw new Error('code label or reset button not rendered');
+      expect(label.width).toBeGreaterThan(150);
+      const overlap = label.x < reset.x + reset.width && reset.x < label.x + label.width && label.y < reset.y + reset.height && reset.y < label.y + label.height;
+      expect(overlap, 'Restore starter overlaps the code label').toBe(false);
       await scan(page, 'challenge ready');
       await select(page, 'mr-feistel-ideal');
       await loadWorked(page);
