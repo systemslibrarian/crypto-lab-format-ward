@@ -1173,11 +1173,12 @@ function template(): string {
       <section class="grid" aria-label="Interactive panels">
 
         <article class="panel" aria-labelledby="panel1-heading">
-          <h3 id="panel1-heading">Panel 1 — Credit Card Tokenization</h3>
-          <p class="callout">Use case: PCI-DSS tokenization, payment processors, vault-less tokenization.</p>
+          <h3 id="panel1-heading">Panel 1 — Payment Card Format and Checksum</h3>
+          <p class="callout" id="cc-scope">Use invented values only. This demo shows reversible encryption and separate Luhn checks.
+            PCI DSS scope depends on the actual implementation. See the <a href="https://www.pcisecuritystandards.org/faqs/1117/">PCI SSC guidance</a>.</p>
           <div class="field">
-            <label for="cc-plain">16-digit PAN</label>
-            <input id="cc-plain" type="text" inputmode="numeric" autocomplete="off" value="4111111111111111" />
+            <label for="cc-plain">16-digit classroom value</label>
+            <input id="cc-plain" type="text" inputmode="numeric" autocomplete="off" aria-describedby="cc-scope" value="4111111111111111" />
           </div>
           <div class="field">
             <label for="cc-key">AES-256 Key (hex)</label>
@@ -1205,7 +1206,7 @@ function template(): string {
 
         <article class="panel" aria-labelledby="panel2-heading">
           <h3 id="panel2-heading">Panel 2 — SSN / Phone / Postal Code</h3>
-          <p class="callout">Use case: HIPAA workflows, government records, masked analytics.</p>
+          <p class="callout">Compare how FF1 retains the separators in these example formats. Use invented values only.</p>
           <div class="field">
             <label for="mask-format">Format</label>
             <select id="mask-format">
@@ -1218,8 +1219,8 @@ function template(): string {
           <strong>radix<sup>minlen</sup> &ge; 1,000,000</strong> floor that Draft SP 800-38G Rev. 1 requires. It cleared the
           original SP 800-38G bound of 100; it does not clear Rev. 1. This demo enforces Rev. 1, so the option is kept and
           <em>refuses to run</em> — that rejection is the exhibit. Encrypting a bare 5-digit postal code with FPE means an
-          attacker with oracle access builds the whole codebook in 100,000 queries. The fix is a wider field, not a
-          weaker bound.</p>
+          attacker with oracle access builds the whole codebook in 100,000 queries. Fixed padding leaves only 100,000
+          possible original ZIP strings. If a design needs to protect a standalone ZIP, assess a different data protection design.</p>
           <div class="field">
             <label for="mask-plain">Value</label>
             <input id="mask-plain" type="text" inputmode="text" autocomplete="off" value="123-45-6789" />
