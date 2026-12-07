@@ -4,6 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 test('payment-card example keeps format, Luhn, and PCI DSS evidence separate', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');
+  await expect(page.locator('.cl-hero-why')).toContainText('a checksum or a business rule');
+  await expect(page.locator('#mode-scope')).toContainText('FF1 and FF3-1 by themselves provide confidentiality only.');
   const panel = page.locator('article[aria-labelledby="panel1-heading"]');
   const field = panel.getByLabel('16-digit classroom value');
   const message = '0000000000000008';

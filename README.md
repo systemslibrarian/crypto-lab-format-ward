@@ -15,7 +15,7 @@ This demo is for learning what format-preserving encryption is, why it is struct
 - Evaluating an existing FPE deployment: if you already run FF3-1 in production, the Scope section states what is now known about it and what to migrate to.
 - Custom in-domain identifiers: the custom alphabet flow demonstrates FF1 over non-decimal symbol sets while preserving exact message length.
 - Do NOT use FF3-1 in new systems: NIST removed it from Draft SP 800-38G Rev. 1 after Beyne's linear cryptanalysis of its tweak schedule.
-- Do not use any FPE mode where integrity matters: FF1 and FF3-1 provide confidentiality for domain values but no authenticity or tamper detection. Reach for AES-GCM, a tokenization vault, or AES-SIV instead — the live page's Scope section walks through which one fits which requirement.
+- FF1 and FF3-1 by themselves provide confidentiality only. The live page's Scope section explains authenticated encryption and tokenization alternatives.
 - Do NOT treat this as production tokenization — it is a browser teaching demo, not a hardened key-management or data-protection system.
 
 ## Live Demo
@@ -37,7 +37,7 @@ An inline glossary near the top of the page defines radix, tweak, domain, Feiste
 ## What Can Go Wrong
 
 - Beyne’s FF3-1 result is specific to its query model. The linear cryptanalysis (CRYPTO 2021) distinguishes FF3-1 on six-digit decimal values from an ideal tweakable block cipher with advantage at least 1/10 using about 2^23 encryption queries, and NIST dropped the mode from its second public draft. The query count is not a laptop benchmark. In the paper N is the Feistel half-size and N^2 the domain, so that worked example (N = 1000) is a 10^6-value domain — exactly the floor Rev. 1 would later make a requirement, not something below it. Note the common misattribution: Durak-Vaudenay (2017) broke FF3, the 64-bit-tweak original, and FF3-1 was the *response* to that paper — citing it as the reason FF3-1 is unsafe gets the history backwards.
-- Invalid FF3-1 tweak length: FF3-1 requires a 56-bit tweak (7 bytes or 14 hex characters), and wrong length causes incorrect operation and non-interoperable ciphertext.
+- Invalid FF3-1 tweak length: FF3-1 requires a 56-bit tweak (7 bytes or 14 hex characters). The lab rejects other lengths before returning ciphertext.
 - Small-domain leakage risk: small or highly structured domains can make guessing and statistical recovery materially easier for format-preserving modes.
 - Deterministic equality leakage from key and tweak reuse: reusing the same key and tweak over repeated identifiers can reveal when plaintext values repeat.
 - Alphabet-to-symbol mapping implementation bugs: if an input character is outside the declared alphabet or mapping is inconsistent, encryption fails or yields invalid in-domain behavior.

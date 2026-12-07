@@ -939,7 +939,7 @@ function template(): string {
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
-            <p class="cl-hero-why-text">Legacy schemas, card fields, and databases often can't change a column's length or alphabet. FPE protects the data in place — no schema migration, no widened fields — while still behaving like real encryption.</p>
+            <p class="cl-hero-why-text">Format-preserving encryption can fit a field that checks only length and alphabet. Other requirements, such as a checksum or a business rule, can still reject the ciphertext.</p>
           </aside>
         </header>
         <div class="chip-row" role="list" aria-label="Primitives used">
@@ -1034,8 +1034,7 @@ function template(): string {
         <p>Work backwards from why FPE was reached for in the first place:</p>
         <ul class="scope-why">
           <li><strong>If you can change the schema, do that and use ordinary AEAD.</strong> AES-GCM or
-          ChaCha20-Poly1305 gives confidentiality <em>and</em> integrity, which no FPE mode provides. Most production
-          FPE deployments exist to avoid a column migration, not because FPE was the better primitive.</li>
+          ChaCha20-Poly1305 provides confidentiality and integrity. FF1 and FF3-1 by themselves provide confidentiality only.</li>
           <li><strong>If you need stable tokens for joins or lookups, use a tokenization vault.</strong> Generate a
           random token, store the token-to-value mapping encrypted, hand out the token. A stable token still reveals
           equality, and security shifts to the vault and its access controls, but a fixed token format can avoid leaking
@@ -1100,7 +1099,7 @@ function template(): string {
           <summary>Glossary — terms used on this page</summary>
           <dl>
             <dt>Radix</dt><dd>Number of distinct symbols in the alphabet (10 for decimal, 26 for lowercase letters, 36 for alphanumeric).</dd>
-            <dt>Domain</dt><dd>The set of all length-N strings over the alphabet. Domain size = radix<sup>N</sup>. Small domains leak.</dd>
+            <dt>Domain</dt><dd>The set of all length-N strings over the alphabet. Domain size = radix<sup>N</sup>. For a fixed key and tweak, a smaller domain contains fewer values to test.</dd>
             <dt>Tweak</dt><dd>A public, per-context value that diversifies the output without being a secret. Changing the tweak can change the output for the same key and plaintext. Different tweaks can also produce the same ciphertext.</dd>
             <dt>Feistel network</dt><dd>Encryption structure that splits the input into two halves (A | B), applies a keyed round function, swaps, and repeats. Reversible by design.</dd>
             <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. FF1 uses a CBC-MAC-based PRF and expands its output before the modular addition. FF3-1 applies AES to a different round input.</dd>
