@@ -108,3 +108,24 @@ and 380px scans of the padded, FF1, disclosure and retired states. Run
 of matching, leakage arithmetic and the negative identity claim, with exact
 source/bundle restoration. Existing vector and codebook checks remain unchanged.
 
+
+## Attack Challenge: small-domain message recovery
+
+Students write a JavaScript program that recovers a hidden message from FF3-1 on a
+16-point domain, using only a known message and the ciphertexts of both messages
+under many tweaks: the Left-Half Recovery attack of Bellare, Hoang and Tessaro
+(CCS 2016, doi:10.1145/2976749.2978390). The program runs in the shared Crypto Lab
+student runner (`crypto-lab-hidden-bit`, pinned at a reviewed commit). It meets four
+constructions through one interface: an ideal 4-round Feistel warm-up, real FF3-1,
+a random-permutation null control, and 108-round swap-or-not (Hoang, Morris and
+Rogaway, CRYPTO 2012, doi:10.1007/978-3-642-32009-5_1). A separate panel computes
+exactly how the attack's per-tweak signal fades as swap-or-not rounds increase,
+beside Theorem 4's proven bound.
+
+The challenge runs FF3-1 below its standard's minimum domain on purpose and does
+not reproduce any attack at real parameters. The game, the predictions and their
+methods, and the checker's 18 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md). The challenger uses a batched
+synchronous FF3-1 built on `@noble/ciphers` AES-ECB, because a game needs 16,384
+encryptions. Tests hold it to the ACVP FF3-1 vectors and to the page's WebCrypto
+FF3-1.

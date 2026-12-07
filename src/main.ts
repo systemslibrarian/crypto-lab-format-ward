@@ -1,5 +1,7 @@
 import { initUI } from "./ui";
 import { mountReidentification } from './reidentification-ui';
+import { mountMrChallenge } from './student-challenge';
+import { mountSwapOrNotPanel } from './swap-or-not-panel';
 
 function installThemeToggle(): void {
 	const root = document.documentElement;
@@ -27,4 +29,6 @@ function installThemeToggle(): void {
 
 initUI();
 mountReidentification();
+mountMrChallenge();
+mountSwapOrNotPanel();
 installThemeToggle();

@@ -198,7 +198,7 @@ const STATES: State[] = [
       await page.locator('#mask-plain').fill('90210');
       await page.locator('#mask-run').click();
       await expect(page.locator('#mask-status')).toContainText('Domain too small');
-      await expect(page.locator('#mask-status')).toContainText('Draft SP 800-38G Rev. 1');
+      await expect(page.locator('#mask-status')).toContainText('second public draft of SP 800-38G Rev. 1');
       await expect(page.locator('#mask-out')).toHaveText('-');
     },
   },
@@ -253,7 +253,7 @@ const STATES: State[] = [
       ).toBeGreaterThan(0);
 
       await page.locator('#fail-dom-len').fill('9');
-      await expect(page.locator('#fail-dom-out')).toContainText('Meets the Draft');
+      await expect(page.locator('#fail-dom-out')).toContainText('Meets the proposed FF1 minimum');
       await page.locator('#fail-dom-len').fill('4');
       await expect(page.locator('#fail-dom-out')).toContainText('REJECTED');
     },
