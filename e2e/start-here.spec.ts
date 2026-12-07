@@ -112,4 +112,9 @@ test('the on-ramp identifies its fixed example tweak and repeats deterministical
   await expect(output).toHaveText(first!);
   await page.locator('#start-plain').fill('0000000000000008');
   await expect(output).toHaveText('—');
+  await tweak.uncheck();
+  await expect(page.locator('#start-status')).toHaveText('Input changed. Press Encrypt to check it.');
+  await expect(output).toHaveText('—');
+  await run.click();
+  await expect(output).toHaveText('3092148360819288');
 });

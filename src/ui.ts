@@ -169,6 +169,7 @@ function setBadge(id: string, ok: boolean, label: string): void {
 function wireStartHere(): void {
   const button = document.getElementById("start-run") as HTMLButtonElement | null;
   let revision = 0;
+  let encryptionRequested = false;
   function clearResult(): void {
     for (const id of ["start-plain-out", "start-cipher-out", "start-plain-annot", "start-cipher-annot"]) {
       setText(id, "—");
@@ -222,7 +223,7 @@ function wireStartHere(): void {
       setText(
         "start-status",
         useTweak
-          ? "Encrypted with the fixed example tweak. Toggle it off and rerun to compare with the empty tweak."
+          ? "Encrypted with the fixed example tweak. Toggle it off to rerun with the empty tweak."
           : "Same length, same character set — that is format preservation. Now toggle the tweak."
       );
     } catch (error) {
@@ -232,15 +233,19 @@ function wireStartHere(): void {
       if (current === revision) enableButton("start-run");
     }
   };
-  button?.addEventListener("click", run);
+  button?.addEventListener("click", () => {
+    encryptionRequested = true;
+    void run();
+  });
   document.getElementById("start-plain")?.addEventListener("input", () => {
     revision++;
+    encryptionRequested = false;
     clearResult();
     enableButton("start-run");
     setText("start-status", "Input changed. Press Encrypt to check it.");
   });
   document.getElementById("start-tweak-toggle")?.addEventListener("change", () => {
-    if (revision > 0) void run();
+    if (encryptionRequested) void run();
   });
 }
 
