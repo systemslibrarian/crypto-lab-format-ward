@@ -81,6 +81,22 @@ test('FF1 trace shows the correct swap and retires all evidence on edit', async 
   const expected = ((BigInt(cells[2]) + BigInt(cells[4])) % modulus).toString().padStart(Number(cells[1]), '0');
   expect(cells[5]).toBe(expected);
   expect(cells[6]).toBe(cells[3] + ' | ' + expected);
+
+  // NIST's FF1 sample 8 uses indices 0 through 9 and gives this ciphertext.
+  await expect(page.locator('#rounds-final')).toHaveText('Ciphertext: 1001623463');
+  const next = page.locator('#feistel-next');
+  const label = page.locator('#feistel-step-label');
+  for (let round = 1; round <= 10; round++) {
+    await next.click();
+    await expect(label).toHaveText(`round ${round} of 10 · index i=${round - 1} · after swap`);
+  }
+  await expect(next).toBeDisabled();
+  await expect(page.locator('#feistel-a-val')).toHaveText('10016');
+  await expect(page.locator('#feistel-b-val')).toHaveText('23463');
+  const zoom = page.locator('#round-zoom-select');
+  await zoom.selectOption('9');
+  await expect(zoom.locator('option:checked')).toHaveText('Round 10 · i=9 (m=5)');
+  await expect(page.locator('.round-zoom')).toContainText('Y = 0x4a9c44a6519f02fa');
   await page.locator('#feistel-play').click();
   await page.locator('#rounds-tweak').fill('01');
   await expect(page.locator('#rounds-final')).toHaveText('Ciphertext: -');

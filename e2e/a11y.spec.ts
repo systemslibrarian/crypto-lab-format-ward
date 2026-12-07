@@ -215,7 +215,7 @@ const STATES: State[] = [
       await expect(page.locator('#rounds-tbody tr')).toHaveCount(10);
 
       await page.locator('#feistel-next').click();
-      await expect(page.locator('#feistel-step-label')).toHaveText('round 0 of 9 · after swap');
+      await expect(page.locator('#feistel-step-label')).toHaveText('round 1 of 10 · index i=0 · after swap');
       expect(
         await page.locator('.feistel-half-val .digit-pulse').count(),
         'stepping must highlight the digits the round changed',

@@ -550,7 +550,7 @@ function renderRoundZoom(round: FF1Round, radix: number): string {
   const sHex = groupHexBytes(bytesToHex(round.internals.sBytes));
   const yHex = round.y.toString(16);
   return `
-    <ol class="pipeline" aria-label="How Y is derived in round ${round.index}">
+    <ol class="pipeline" aria-label="How Y is derived at round index ${round.index}">
       <li class="pipe-step">
         <span class="pipe-num">1</span>
         <div class="pipe-body">
@@ -639,7 +639,7 @@ function wireRoundsPanel(): void {
       bStr = symbolsToDigits(r.bAfter);
       prevA = symbolsToDigits(r.aBefore);
       prevB = symbolsToDigits(r.bBefore);
-      if (stepLabel) stepLabel.textContent = `round ${r.index} of 9 · after swap`;
+      if (stepLabel) stepLabel.textContent = `round ${state.step} of ${rounds.length} · index i=${r.index} · after swap`;
     }
     if (feistelA) feistelA.innerHTML = halfMarkup(prevA, aStr);
     if (feistelB) feistelB.innerHTML = halfMarkup(prevB, bStr);
@@ -767,7 +767,7 @@ function wireRoundsPanel(): void {
         if (zoomSelect) {
           zoomSelect.disabled = false;
           zoomSelect.innerHTML = traced.rounds
-            .map((r) => `<option value="${r.index}">Round ${r.index} (m=${r.m})</option>`)
+            .map((r) => `<option value="${r.index}">Round ${r.index + 1} · i=${r.index} (m=${r.m})</option>`)
             .join("");
           zoomSelect.value = "0";
         }
@@ -1026,7 +1026,7 @@ function template(): string {
           alternating rounds, XORing in only the round number. That regularity lets an attacker line up encryptions
           under <em>related</em> tweaks so that round functions coincide, and Beyne's linear cryptanalysis exploits
           exactly that. FF1 does not share the weakness: it feeds the whole tweak, the round number, and the length
-          parameters into every round's PRF input, so no two rounds reuse a round function. Making the tweak shorter —
+          parameters into every round's PRF input, so different round indices give distinct input encodings. Making the tweak shorter —
           the FF3-1 fix — never addressed the schedule at all, which is why FF3-1 bought only two years.</li>
         </ul>
 
@@ -1166,7 +1166,7 @@ function template(): string {
         <p class="status" id="start-status" role="status" aria-live="polite">Idle.</p>
         <details class="advanced-details">
           <summary>Advanced — keys, FF3-1, and tweak-hex fields</summary>
-          <p class="callout">The four use-case panels below expose the full machinery: your own AES-256 key, the FF1 tweak as raw hex, and the FF3-1 variant with its fixed 14-hex-char tweak. Everything above runs the exact same FF1 primitive with a demo key and a fixed tweak so the core behaviour is what you see first.</p>
+          <p class="callout">The four use-case panels below expose the full machinery: your own AES-256 key, the FF1 tweak as raw hex, and the FF3-1 variant with its fixed 14-hex-char tweak. The on-ramp uses the same FF1 primitive with a demo key and your choice of the empty tweak or a fixed example tweak.</p>
         </details>
       </section>
 
@@ -1352,13 +1352,13 @@ function template(): string {
           <div><dt>n</dt><dd>total length (number of symbols)</dd></div>
           <div><dt>u</dt><dd>size of the left half A</dd></div>
           <div><dt>v</dt><dd>size of the right half B</dd></div>
-          <div><dt>b</dt><dd>bytes needed to hold B as a big-endian number</dd></div>
-          <div><dt>d</dt><dd>length of the AES-derived keystream S (source of Y)</dd></div>
+          <div><dt>b</dt><dd>fixed byte width for B, sized for up to v symbols</dd></div>
+          <div><dt>d</dt><dd>length of the AES-derived byte string S, interpreted as Y</dd></div>
         </dl>
 
         <div class="feistel-stage" role="group" aria-labelledby="feistel-stage-heading">
           <h3 class="sub-h" id="feistel-stage-heading">Watch the swap</h3>
-          <p class="callout">In the next state, the old <strong>B</strong> is on the left and <code>(A + Y) mod r<sup>m</sup></code> is on the right. Step through to see which digits change.</p>
+          <p class="callout">In the next state, the old <strong>B</strong> is on the left and <code>(A + Y) mod r<sup>m</sup></code> is on the right. Step through all ten rounds. The table uses the specification’s index <code>i</code>, which starts at zero.</p>
           <div class="feistel-boxes" role="group" aria-label="Feistel half state">
             <div class="feistel-half" id="feistel-a">
               <span class="feistel-half-label">A (left)</span>
