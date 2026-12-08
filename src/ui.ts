@@ -532,8 +532,8 @@ function renderColumnAddition(round: FF1Round, radix: number): string {
 
   const note =
     dropped > 0
-      ? `The leading ${dropped} digit(s) exceed r<sup>m</sup> = ${radix}<sup>${m}</sup> and wrap around (mod), keeping the result exactly ${m} digit(s).`
-      : `The sum already fits in ${m} digit(s), so the modulus changes nothing this round — but it still guarantees the half never grows.`;
+      ? `Keep the rightmost ${m} digits. The crossed-out leading digits contribute whole multiples of the modulus r<sup>m</sup> = ${radix}<sup>${m}</sup>.`
+      : `The sum is less than r<sup>m</sup> = ${radix}<sup>${m}</sup>, so it equals the remainder. Use leading zeros if needed to write ${m} digits.`;
 
   const rule = "─".repeat(width);
   return `
@@ -1357,6 +1357,7 @@ function template(): string {
           <div><dt>n</dt><dd>total length (number of symbols)</dd></div>
           <div><dt>u</dt><dd>size of the left half A</dd></div>
           <div><dt>v</dt><dd>size of the right half B</dd></div>
+          <div><dt>m</dt><dd>the result width for this round, u at even indices and v at odd indices</dd></div>
           <div><dt>b</dt><dd>fixed byte width for B, sized for up to v symbols</dd></div>
           <div><dt>d</dt><dd>length of the AES-derived byte string S, interpreted as Y</dd></div>
         </dl>
