@@ -77,15 +77,24 @@ test('the historical comparison identifies the draft and scopes its evidence', a
   );
   await expect(comparison).toContainText('The 2025 second public draft retains FF1');
   await expect(comparison).toContainText('The 2016 final recommendation specifies FF1 and the original FF3');
+  await expect(comparison).toContainText('That checks format preservation for this input.');
+  await expect(comparison.locator('#cmp-timing-scope')).toContainText('Each time is one encryption in this browser');
+  await expect(comparison.locator('#cmp-timing-scope')).toContainText('repeated measurements under controlled conditions');
   await expect(page.locator('#attack-output')).toBeHidden();
 
-  await page.locator('#cmp-plain').fill('00123456');
+  await page.locator('#cmp-plain').fill('000001');
   await page.locator('#cmp-run').click();
-  await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{8}$/);
-  await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{8}$/);
-  await page.locator('#cmp-plain').fill('00123457');
+  await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{6}$/);
+  await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{6}$/);
+  await expect(page.locator('#cmp-ff1-time')).toHaveText(/^\d+\.\d{2} ms$/);
+  await expect(page.locator('#cmp-ff3-time')).toHaveText(/^\d+\.\d{2} ms$/);
+  await page.locator('#cmp-plain').fill('00001');
   await expect(page.locator('#cmp-ff1-out')).toHaveText('-');
   await expect(page.locator('#cmp-ff3-out')).toHaveText('-');
+  await expect(page.locator('#cmp-ff1-time')).toHaveText('-');
+  await expect(page.locator('#cmp-ff3-time')).toHaveText('-');
+  await page.locator('#cmp-run').click();
+  await expect(page.locator('#cmp-status')).toHaveText('Enter 6–56 decimal digits for this comparison.');
   await settle(page);
   const { violations } = await new AxeBuilder({ page }).include('#mode-scope').include('[aria-labelledby="panel3-heading"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

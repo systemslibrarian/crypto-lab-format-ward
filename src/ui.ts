@@ -1266,9 +1266,7 @@ function template(): string {
 
         <article class="panel" aria-labelledby="panel3-heading">
           <h3 id="panel3-heading">Panel 3 — FF1 vs FF3-1 Comparison</h3>
-          <p class="callout"><strong>The 2025 second public draft retains FF1 and drops FF3-1. The 2016 final recommendation specifies FF1 and the original FF3. This comparison keeps FF3-1 as a historical exhibit.</strong> Run both and
-          note that they are equally convincing to look at: the output of a broken cipher is indistinguishable from
-          the output of a sound one by eye. That is the point of the panel.</p>
+          <p class="callout"><strong>The 2025 second public draft retains FF1 and drops FF3-1. The 2016 final recommendation specifies FF1 and the original FF3. This comparison keeps FF3-1 as a historical exhibit.</strong> Run both and compare the output lengths and alphabets. That checks format preservation for this input. Both outputs can look plausible regardless of the scheme's security.</p>
           <p class="callout">Round structure, and why it matters: FF1 uses 10 rounds and mixes the full tweak, the
           round number, and the length parameters into every round's PRF input. FF3-1 uses 8 rounds and splits a
           56-bit tweak into two 28-bit halves used on alternating rounds, XORing in only the round index. That
@@ -1297,6 +1295,7 @@ function template(): string {
             <p>FF1 output: <strong><output id="cmp-ff1-out">-</output></strong> <span class="timing" id="cmp-ff1-time">-</span></p>
             <p>FF3-1 output: <strong><output id="cmp-ff3-out">-</output></strong> <span class="timing" id="cmp-ff3-time">-</span></p>
           </div>
+          <p id="cmp-timing-scope">Each time is one encryption in this browser with the current inputs. Device, browser and run conditions affect it. A speed comparison requires repeated measurements under controlled conditions.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Security comparison table">
             <table>
               <caption class="sr-only">FF1 vs FF3-1 security comparison</caption>
