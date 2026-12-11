@@ -680,15 +680,16 @@ function wireRoundsPanel(): void {
       stopPlay();
       return;
     }
-    if (state.step >= state.traced.rounds.length) state.step = 0;
+    const totalRounds = state.traced.rounds.length;
+    if (state.step >= totalRounds) {
+      state.step = 0;
+      renderStep();
+    }
     playBtn.textContent = "⏸ Pause";
     state.timer = window.setInterval(() => {
-      if (!state.traced || state.step >= state.traced.rounds.length) {
-        stopPlay();
-        return;
-      }
       state.step += 1;
       renderStep();
+      if (state.step === totalRounds) stopPlay();
     }, 900);
   });
 

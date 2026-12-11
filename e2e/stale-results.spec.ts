@@ -111,3 +111,29 @@ test('FF1 trace shows the correct swap and retires all evidence on edit', async 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('FF1 replay shows the initial split and ends immediately after the tenth round', async ({ page }) => {
+  await page.goto('./');
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await page.locator('#rounds-plain').fill('0123456789');
+  await page.locator('#rounds-run').click();
+  await expect(page.locator('#rounds-status')).toHaveText('Done.');
+  const next = page.locator('#feistel-next');
+  const play = page.locator('#feistel-play');
+  const label = page.locator('#feistel-step-label');
+  for (let round = 1; round <= 10; round++) await next.click();
+  await expect(next).toBeDisabled();
+
+  await play.click();
+  await expect(label).toHaveText('initial split · A | B');
+  await expect(page.locator('#feistel-a-val')).toHaveText('01234');
+  await expect(page.locator('#feistel-b-val')).toHaveText('56789');
+  await expect(next).toBeEnabled();
+  await page.clock.runFor(900);
+  await expect(label).toHaveText('round 1 of 10 · index i=0 · after swap');
+  await page.clock.runFor(8100);
+  await expect(label).toHaveText('round 10 of 10 · index i=9 · after swap');
+  await expect(play).toHaveText('▶ Play');
+  await expect(next).toBeDisabled();
+});
