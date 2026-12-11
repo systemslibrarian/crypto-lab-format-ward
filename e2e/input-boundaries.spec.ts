@@ -58,3 +58,40 @@ test('ordinary Format Ward panels state the enforced decimal and Unicode boundar
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map(({ id }) => id)).toEqual([]);
 });
+
+test('the FF1 trace keeps keyboard focus and accepts one request while pending', async ({ page }) => {
+  await page.goto('.');
+  const button = page.locator('#rounds-run');
+  const input = page.locator('#rounds-plain');
+  const status = page.locator('#rounds-status');
+
+  await page.evaluate(() => {
+    const original = crypto.subtle.importKey.bind(crypto.subtle);
+    crypto.subtle.importKey = async (...args: Parameters<SubtleCrypto['importKey']>) => {
+      const count = Number(document.body.dataset.traceImports ?? 0) + 1;
+      document.body.dataset.traceImports = String(count);
+      if (count === 1) {
+        await new Promise<void>(resolve => document.addEventListener('finish-trace-import', () => resolve(), { once: true }));
+      }
+      return original(...args);
+    };
+  });
+
+  await button.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-trace-imports', '1');
+  await expect(button).toBeFocused({ timeout: 1200 });
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-trace-imports', '1');
+  await expect(status).toHaveText('Running...');
+
+  await input.fill('012345');
+  await expect(button).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('#rounds-tbody tr')).toHaveCount(0);
+  await button.press('Enter');
+  await expect(status).toHaveText('Done.');
+  const replacement = await page.locator('#rounds-final').textContent();
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-trace-import')));
+  await expect(button).toBeFocused();
+  await expect(page.locator('#rounds-final')).toHaveText(replacement!);
+});

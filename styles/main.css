@@ -431,7 +431,7 @@ button:hover {
   border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
 }
 
-#start-run[aria-busy="true"] {
+button[aria-disabled="true"][aria-busy="true"] {
   cursor: progress;
 }
 

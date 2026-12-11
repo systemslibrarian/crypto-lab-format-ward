@@ -325,21 +325,29 @@ function wireRevisionedRun(opts: {
   run: (isCurrent: () => boolean) => Promise<void>;
 }): void {
   const { buttonId, statusId, outputIds, inputIds, placeholder = "-", clearDerived, run } = opts;
+  const button = document.querySelector<HTMLButtonElement>(`#${buttonId}`);
+  if (!button) return;
   let revision = 0;
+  const setPending = (pending: boolean): void => {
+    button.setAttribute("aria-busy", String(pending));
+    button.setAttribute("aria-disabled", String(pending));
+  };
+  setPending(false);
   const clearOutputs = (): void => {
     for (const id of outputIds) setText(id, placeholder);
     clearDerived?.();
   };
-  document.getElementById(buttonId)?.addEventListener("click", () => {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-busy") === "true") return;
     void (async (): Promise<void> => {
       const current = ++revision;
       clearOutputs();
-      disableButton(buttonId);
+      setPending(true);
       setText(statusId, "Running...");
       try {
         await run(() => current === revision);
       } finally {
-        if (current === revision) enableButton(buttonId);
+        if (current === revision) setPending(false);
       }
     })();
   });
@@ -349,7 +357,7 @@ function wireRevisionedRun(opts: {
     field.addEventListener(field.tagName === "SELECT" ? "change" : "input", () => {
       revision += 1;
       clearOutputs();
-      enableButton(buttonId);
+      setPending(false);
       setText(statusId, "Input changed. Run again to refresh these values.");
     });
   }
