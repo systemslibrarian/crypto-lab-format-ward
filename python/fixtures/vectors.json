@@ -1,0 +1,18 @@
+[
+  {
+    "name": "NIST ACVP FF3-1 radix 10 short sample",
+    "key": "2de79d232df5585d68ce47882ae256d6",
+    "radix": 10,
+    "plaintext": "3992520240",
+    "tweak": "cbd09280979564",
+    "ciphertext": "8901801106"
+  },
+  {
+    "name": "NIST ACVP FF3-1 radix 10 multi-block-length sample",
+    "key": "01c63017111438f7fc8e24eb16c71ab5",
+    "radix": 10,
+    "plaintext": "60761757463116869318437658042297305934914824457484538562",
+    "tweak": "c4e822dcd09f27",
+    "ciphertext": "35637144092473838892796702739628394376915177448290847293"
+  }
+]

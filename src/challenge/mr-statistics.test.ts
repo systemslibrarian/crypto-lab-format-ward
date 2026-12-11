@@ -12,18 +12,18 @@ import { seededPlatform } from "./test-platform";
 import { LHR_FF3_ATTACK, LHR_XOR_ATTACK } from "../student-challenge";
 
 type Response = { known: number; ciphertexts: Uint8Array; halfBits: number; tweaks: number; domainBits: number };
-type Program = (oracle: { examples: (q: unknown) => Promise<Response> }) => Promise<number>;
+type Program = (oracle: { examples: (q: unknown) => Promise<Response> }) => Promise<Uint8Array>;
 const compile = (source: string): Program => new Function(`return (${source});`)() as Program;
 
 export const XOR_GROUP_ATTACK = LHR_FF3_ATTACK.replace("(a - a1 + knownLeft + M) % M", "a ^ a1 ^ knownLeft");
 export const NO_REVERSAL_ATTACK = LHR_FF3_ATTACK.replace("const num = h => ((h & 1) << 1) | (h >> 1);", "const num = h => h;");
-const RETURN_KNOWN = `async function attack(oracle) { const r = await oracle.examples(1); return r.known; }`;
-const CONSTANT = `async function attack(oracle) { await oracle.examples(1); return 4; }`;
+const RETURN_KNOWN = `async function attack(oracle) { const r = await oracle.examples(1); return new Uint8Array([r.known]); }`;
+const CONSTANT = `async function attack(oracle) { await oracle.examples(1); return new Uint8Array([4]); }`;
 const UNIFORM_OTHER_LEFT = `async function attack(oracle) {
   const { known, halfBits } = await oracle.examples(1);
   const M = 1 << halfBits, lp = known >> halfBits;
   const left = (lp + 1 + crypto.getRandomValues(new Uint32Array(1))[0] % (M - 1)) % M;
-  return (left << halfBits) | (known & (M - 1));
+  return new Uint8Array([(left << halfBits) | (known & (M - 1))]);
 }`;
 
 /** Play `games` games; every program sees the same examples in each game. */
@@ -34,10 +34,10 @@ async function rates(construction: MrConstruction, seed: string, games: number, 
     const game = await createMrChallenge(construction, seededPlatform(`${seed}-${g}`));
     let cached: Promise<Response> | undefined;
     const oracle = { examples: (q: unknown) => (cached ??= game.oracles.examples(q) as Promise<Response>) };
-    const answers: number[] = [];
+    const answers: Uint8Array[] = [];
     for (const program of programs) answers.push(await program(oracle));
     const record = (await game.finish(answers[0])).record as { target: number };
-    answers.forEach((a, i) => { wins[i] += Number(a === record.target); });
+    answers.forEach((answer, i) => { wins[i] += Number(answer[0] === record.target); });
   }
   const out = wins.map((w) => w / games);
   console.log(`RATES ${construction} ${games} games: ${out.map((x) => x.toFixed(3)).join(" ")}`);

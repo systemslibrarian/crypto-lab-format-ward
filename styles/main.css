@@ -7,13 +7,29 @@
   color-scheme: dark;
   --bg: #0a1216;
   --bg-soft: #112027;
+  --bg-raised: var(--bg-soft);
   --surface: #172e38;
   --surface-2: #1d3a46;
+  --surface-3: #254957;
   --text: #e9f2f7;
   --muted: #9eb4c0;
+  --text-dim: var(--muted);
+  --text-muted: var(--muted);
   --accent: #ff9f1c;
+  --accent-hover: #ffbd66;
+  --accent-ink: #241000;
   --accent-2: #2ec4b6;
   --danger: #ff6b6b;
+  --neutral: var(--muted);
+  --neutral-bg: var(--surface-2);
+  --warning: #ffd06a;
+  --warning-bg: #302510;
+  --alarm: var(--danger);
+  --alarm-bg: #321815;
+  --alarm-ink: #ffd9d5;
+  --ok: #62d9a0;
+  --ok-bg: #10291f;
+  --ok-ink: #c9f8df;
   --border: #2a4b58;
   /* Control boundaries only (inputs, selects, textareas, buttons). Those controls
      are filled with washes of --surface-2 that land at 1.07-1.14:1 against the
@@ -34,15 +50,31 @@
   color-scheme: light;
   --bg: #f8fbff;
   --bg-soft: #e6f0fa;
+  --bg-raised: var(--bg-soft);
   --surface: #ffffff;
   --surface-2: #f0f6fd;
+  --surface-3: #dceaf6;
   --text: #10222d;
   --muted: #4e6370;
+  --text-dim: #405461;
+  --text-muted: #405461;
   --accent: #ef6f00;
+  --accent-hover: #914000;
+  --accent-ink: #231000;
   --accent-2: #0f9b8e;
   --danger: #b13030;
+  --neutral: #405461;
+  --neutral-bg: #e6f0fa;
+  --warning: #7a5300;
+  --warning-bg: #fff3ce;
+  --alarm: #a82929;
+  --alarm-bg: #fde5e5;
+  --alarm-ink: #702020;
+  --ok: #167347;
+  --ok-bg: #e1f4e9;
+  --ok-ink: #145c3a;
   --border: #c6d8e7;
-  --border-strong: #5e90bb;
+  --border-strong: #17486b;
   --shadow: rgba(20, 30, 40, 0.12);
   --focus-ring: var(--accent-2);
 }
@@ -1165,7 +1197,7 @@ textarea {
 
 /* --- Student message-recovery challenge (shared runner: crypto-lab-hidden-bit) ---
    The runner reads --student-* tokens; map them onto this lab's palette. */
-#attack-challenge.student-workspace {
+#challenge.student-workspace {
   --student-bg: var(--bg);
   --student-bg-raised: var(--bg-soft);
   --student-surface: var(--surface);
@@ -1177,7 +1209,7 @@ textarea {
   --student-text-dim: var(--muted);
   --student-text-muted: var(--muted);
   --student-accent: var(--accent);
-  --student-accent-hover: var(--accent);
+  --student-accent-hover: var(--accent-hover);
   --student-accent-ink: #1a0f00;
   --student-neutral: var(--muted);
   --student-neutral-bg: var(--surface-2);
@@ -1196,7 +1228,7 @@ textarea {
   border-radius: var(--radius);
   min-width: 0;
 }
-#attack-challenge.student-workspace .student-reference-code code { padding: 0; background-color: transparent; }
+#challenge.student-workspace .student-reference-code code { padding: 0; background-color: transparent; }
 #swap-or-not-contrast { margin-top: 1rem; min-width: 0; }
 #swap-or-not-contrast table { border-collapse: collapse; width: 100%; }
 #swap-or-not-contrast th, #swap-or-not-contrast td { padding: .35rem .5rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
@@ -1204,4 +1236,21 @@ textarea {
 #swap-or-not-contrast caption { text-align: left; color: var(--muted); padding-bottom: .4rem; }
 /* This page styles every <button> full-width with a top margin. Undo that inside
    the shared runner, at zero specificity, so the runner's own layout rules win. */
-:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
+:where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
+/* Shared rollout additions: the callout uses the lab accent; reading remains
+   outside main so DOI decimals never enter result-region measurement audits. */
+.lecture-reading {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.lecture-reading h2 { margin: 0 0 .6rem; }
+.lecture-reading > p { color: var(--muted); }
+.reading-list { padding-left: 1.35rem; line-height: 1.65; }
+.reading-list li { margin-block: .8rem; }
+.reading-refs { color: var(--text); font-weight: 700; }
+.reading-why { margin: .3rem 0 0; color: var(--muted); }
+[data-theme="light"] body .challenge-callout a { color: var(--accent-hover); }
+[data-theme="light"] body button:hover { border-color: var(--border-strong); }

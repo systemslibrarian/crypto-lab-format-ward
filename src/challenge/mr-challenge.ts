@@ -217,7 +217,7 @@ const bin = (code: number, width: number): string => code.toString(2).padStart(w
 export async function createMrChallenge(
   construction: MrConstruction,
   platform: MrPlatform = webPlatform,
-): Promise<StudentGame<number>> {
+): Promise<StudentGame<Uint8Array>> {
   if (!Object.hasOwn(MR_SPECS, construction)) throw new TypeError("Unknown construction.");
   const spec = MR_SPECS[construction];
   const draw = new Draw(platform);
@@ -238,10 +238,10 @@ export async function createMrChallenge(
     if (failure) throw failure;
     if (closed) throw new Error("This game is already closed.");
   };
-  const parseResult = (raw: unknown): number => {
+  const parseResult = (raw: unknown): Uint8Array => {
     checkOpen();
-    if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 0 || raw >= 1 << spec.domainBits) {
-      return fail(new TypeError(`Return the recovered message as an integer from 0 through ${(1 << spec.domainBits) - 1}.`));
+    if (!(raw instanceof Uint8Array) || raw.length !== 1 || raw[0] >= 1 << spec.domainBits) {
+      return fail(new TypeError(`Return exactly one byte whose value is from 0 through ${(1 << spec.domainBits) - 1}.`));
     }
     return raw;
   };
@@ -286,8 +286,8 @@ export async function createMrChallenge(
       },
     }),
     parseResult,
-    finish: (answer: number) => {
-      const guess = parseResult(answer);
+    finish: (answer: Uint8Array) => {
+      const guess = parseResult(answer)[0];
       if (pending !== 0) return fail(new Error("Await every oracle query before returning an answer."));
       closed = true;
       key.fill(0);

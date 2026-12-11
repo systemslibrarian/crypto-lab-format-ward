@@ -1,6 +1,7 @@
 import { mountStudentWorkspace, type StudentExercise } from "crypto-lab-hidden-bit/experiments";
 import "crypto-lab-hidden-bit/experiments/style.css";
 import { createMrChallenge, type MrConstruction } from "./challenge/mr-challenge.ts";
+import { withReading } from './reading.ts';
 
 /** Left-Half Recovery in the xor group (the 8-bit warm-up). */
 export const LHR_XOR_ATTACK = `async function attack(oracle) {
@@ -15,7 +16,7 @@ export const LHR_XOR_ATTACK = `async function attack(oracle) {
   }
   let best = 0;                                     // ties go to the lowest value
   for (let s = 1; s < M; s++) if (votes[s] > votes[best]) best = s;
-  return (best << halfBits) | (known & (M - 1));   // the right half is shared
+  return new Uint8Array([(best << halfBits) | (known & (M - 1))]); // one-byte code
 }`;
 
 /**
@@ -38,8 +39,49 @@ export const LHR_FF3_ATTACK = `async function attack(oracle) {
   }
   let best = 0;                                     // ties go to the lowest numeral
   for (let s = 1; s < M; s++) if (votes[s] > votes[best]) best = s;
-  return (unnum(best) << halfBits) | (known & (M - 1));
+  return new Uint8Array([(unnum(best) << halfBits) | (known & (M - 1))]);
 }`;
+
+export const PYTHON_LHR_XOR_ATTACK = `def recover(oracle) -> bytes:
+    sample = oracle.examples(128)
+    known = sample['known']
+    half_bits = sample['halfBits']
+    tweak_count = sample['tweaks']
+    ciphertexts = sample['ciphertexts']
+    size = 1 << half_bits
+    known_left = known >> half_bits
+    votes = [0] * size
+    for tweak in range(tweak_count):
+        known_cipher_left = ciphertexts[2 * tweak] >> half_bits
+        target_cipher_left = ciphertexts[2 * tweak + 1] >> half_bits
+        votes[target_cipher_left ^ known_cipher_left ^ known_left] += 1
+    best = max(range(size), key=lambda candidate: (votes[candidate], -candidate))
+    recovered = (best << half_bits) | (known & (size - 1))
+    return bytes([recovered])
+`;
+
+export const PYTHON_LHR_FF3_ATTACK = `def recover(oracle) -> bytes:
+    sample = oracle.examples(8192)
+    known = sample['known']
+    half_bits = sample['halfBits']
+    tweak_count = sample['tweaks']
+    ciphertexts = sample['ciphertexts']
+    size = 1 << half_bits
+
+    def numeral(half: int) -> int:
+        return ((half & 1) << 1) | (half >> 1)
+
+    known_left = numeral(known >> half_bits)
+    votes = [0] * size
+    for tweak in range(tweak_count):
+        known_cipher_left = numeral(ciphertexts[2 * tweak] >> half_bits)
+        target_cipher_left = numeral(ciphertexts[2 * tweak + 1] >> half_bits)
+        vote = (target_cipher_left - known_cipher_left + known_left) % size
+        votes[vote] += 1
+    best = max(range(size), key=lambda candidate: (votes[candidate], -candidate))
+    recovered = (numeral(best) << half_bits) | (known & (size - 1))
+    return bytes([recovered])
+`;
 
 const starter = `async function attack(oracle) {
   // await oracle.examples(q) may be called once. It returns
@@ -48,12 +90,28 @@ const starter = `async function attack(oracle) {
   // ciphertexts[2t + 1] the TARGET's. Codes put the left half in the high bits.
   const { known, halfBits } = await oracle.examples(1);
   const M = 1 << halfBits;
-  // Placeholder: keep the shared right half and guess the left half at random.
-  const left = crypto.getRandomValues(new Uint8Array(1))[0] % M;
-  return (left << halfBits) | (known & (M - 1));
+  // Placeholder: keep the shared right half and choose one valid left-half guess.
+  const knownLeft = known >> halfBits;
+  const left = (knownLeft + 1) % M;
+  return new Uint8Array([(left << halfBits) | (known & (M - 1))]);
 }`;
 
-const apiHint = "async function attack(oracle) → the target message as an integer code. await oracle.examples(q) → { known, domainBits, halfBits, tweaks, ciphertexts } (call once).";
+export const PYTHON_STARTER = `def recover(oracle) -> bytes:
+    # oracle.examples(q) may be called once. It returns a mapping containing
+    # known, domainBits, halfBits, tweaks, and paired ciphertext bytes.
+    sample = oracle.examples(1)
+    known = sample['known']
+    half_bits = sample['halfBits']
+    size = 1 << half_bits
+    # Placeholder: keep the shared right half and choose one valid left half.
+    known_left = known >> half_bits
+    left = (known_left + 1) % size
+    recovered = (left << half_bits) | (known & (size - 1))
+    return bytes([recovered])
+`;
+
+const apiHint = "async function attack(oracle) → one Uint8Array byte containing the target code. await oracle.examples(q) → { known, domainBits, halfBits, tweaks, ciphertexts } (call once).";
+const pythonApiHint = "def recover(oracle) -> bytes returns exactly one byte containing the target code. oracle.examples(q) may be called once and returns a mapping with known, domainBits, halfBits, tweaks, and ciphertexts bytes.";
 
 const examplesHint = (max: number, bits: number) =>
   `One call to examples(q) with 1 ≤ q ≤ ${max}. You get the known message X′ = (L′, R), and for each of q distinct tweaks the ciphertexts of X′ and of the target X = (L, R). Messages are ${bits}-bit codes, left half in the high ${bits / 2} bits. The key, the tweak values and X are never provided. Every game samples a fresh key, fresh tweaks, a fresh X′ and a fresh L ≠ L′.`;
@@ -64,22 +122,39 @@ function exercise(
   label: string,
   description: string,
   inputHint: string,
-  worked: StudentExercise<number>["worked"],
-): StudentExercise<number> {
+  worked: NonNullable<StudentExercise<Uint8Array>["worked"]>,
+): StudentExercise<Uint8Array> {
   return {
     id,
     label,
     description,
     inputHint,
     apiHint,
-    metric: { kind: "forgery" },
+    metric: { kind: "recovery", explanation: "Recovery success is the fraction of independent games in which the returned one-byte code equals the freshly sampled target. The interval is a 95% Wilson interval for this program under the stated target distribution." },
+    card: withReading('challenge', {
+      construction: label,
+      game: 'Recover the hidden message that shares its right half with a known message, using paired ciphertexts under fresh tweaks.',
+      budget: inputHint,
+      predict: worked.prediction,
+    }),
     starter,
-    worked,
+    python: { starter: PYTHON_STARTER, apiHint: pythonApiHint },
+    worked: {
+      ...worked,
+      pythonSource: construction === 'feistel-ideal' ? PYTHON_LHR_XOR_ATTACK : PYTHON_LHR_FF3_ATTACK,
+      extension: worked.extension ? {
+        ...worked.extension,
+        pythonSource: PYTHON_LHR_FF3_ATTACK.replace(
+          '(target_cipher_left - known_cipher_left + known_left) % size',
+          'target_cipher_left ^ known_cipher_left ^ known_left',
+        ),
+      } : undefined,
+    },
     createGame: () => createMrChallenge(construction),
   };
 }
 
-export const mrExercises: readonly StudentExercise<number>[] = [
+export const mrExercises: readonly StudentExercise<Uint8Array>[] = [
   exercise(
     "mr-feistel-ideal",
     "feistel-ideal",
@@ -141,16 +216,20 @@ export const mrExercises: readonly StudentExercise<number>[] = [
 ];
 
 export function mountMrChallenge(): void {
-  const panel = document.createElement("section");
-  panel.id = "attack-challenge";
-  panel.setAttribute("aria-label", "Student Attack Challenge");
-  document.querySelector("main")!.append(panel);
+  const panel = document.getElementById('challenge');
+  if (!panel) throw new Error('The Challenge section is missing.');
   mountStudentWorkspace(panel, {
     exercises: mrExercises,
-    heading: "Attack Challenge: recover a message from FF3-1 without the key",
-    kicker: "WRITE, PREDICT, TEST",
-    intro: "Write a JavaScript program that recovers a hidden message from FF3-1 ciphertexts on a tiny domain, using only a known message and many tweaks. Predict its success first, then compare FF3-1 with a random-permutation control and with swap-or-not.",
-    rules: "Each game samples a known message X′ = (L′, R) and a target X = (L, R) that share the right half, with L uniform over the left halves other than L′. One call examples(q) returns X′ and both ciphertexts under each of q distinct tweaks. Return the target as an integer. A win means your answer equals X exactly. The shared runner calls this a forgery-style success rate: here it is the fraction of games in which the message was recovered, and guessing alone achieves 1/(M − 1). An invalid call, a second examples() call, a missing answer, an exception or a timeout aborts the batch.",
+    kind: 'Recover',
+    level: 'Advanced',
+    goal: 'Write a message-recovery attack in Python and measure when tiny-domain Feistel structure reveals the hidden code.',
+    heading: "Challenge",
+    kicker: "STUDENT-WRITTEN PYTHON",
+    intro: "Turn a small statistical bias into a complete message-recovery program, then compare the result across four constructions with the same interface. The vulnerable cases show why a tiny format and repeated chosen-tweak access can matter; the controls keep that conclusion scoped to the measured toy games.",
+    rules: "Each game samples a known message X′ = (L′, R) and a target X = (L, R) that share the right half, with L uniform over the left halves other than L′. One call examples(q) returns X′ and both ciphertexts under each of q distinct fresh tweaks. Return exactly one byte containing the target code: Python bytes or JavaScript Uint8Array. A win means the answer equals X exactly, and uninformed valid guessing succeeds with probability 1/(M − 1). An invalid call, second call, wrong return value, exception or timeout aborts the batch instead of counting as a loss.",
+    runtimeHint: 'Every game uses a fresh isolated execution context. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker, and a later attempt starts clean.',
+    traceHint: 'The target, key, and tweak values remain private until the answer is committed. The next game samples fresh messages and construction state.',
+    languages: ['python', 'javascript'],
     classroom: {
       title: "A classroom experiment",
       steps: [
@@ -164,6 +243,7 @@ export function mountMrChallenge(): void {
     },
     defaultTrials: 50,
     maxTrials: 500,
+    pythonKit: { href: 'format-ward-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: "format-ward-message-recovery-experiment.json",
   });
 }

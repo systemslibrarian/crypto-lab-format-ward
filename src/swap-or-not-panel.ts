@@ -1,4 +1,5 @@
 import { swapOrNotBound, swapOrNotPair } from "./challenge/exact.ts";
+import { readingNoteMarkup } from './reading.ts';
 
 /** FF3-1's numeral of a two-symbol half "ab" is 2b + a: swap the two bits. */
 const num = (h: number): number => ((h & 1) << 1) | (h >> 1);
@@ -68,7 +69,7 @@ export function mountSwapOrNotPanel(): void {
       <li>Hoang, Tessaro and Trieu's multi-target known-plaintext attacks, and Hoang, Miller and Trieu's slide attacks on FF3 (about 2<sup>30</sup> operations for six-digit PINs).</li>
       <li>Any domain at the 10<sup>6</sup>-value floor. The challenge domain has 16 points and lies outside the standard on purpose.</li>
     </ul>
-    <p class="hint">Sources (Master Catalog): Bellare, Hoang, Tessaro, CCS 2016, CL394, doi:10.1145/2976749.2978390 · Hoang, Tessaro, Trieu, CRYPTO 2018, CL393, doi:10.1007/978-3-319-96884-1_8 · Hoang, Miller, Trieu, EUROCRYPT 2019, EP2019-0244, doi:10.1007/978-3-030-17656-3_4 · Hoang, Morris, Rogaway, CRYPTO 2012, CL16264, doi:10.1007/978-3-642-32009-5_1.</p>`;
+    <p class="hint">${readingNoteMarkup('swap-or-not-contrast')}</p>`;
   document.querySelector("main")!.append(section);
   const run = section.querySelector<HTMLButtonElement>("#son-run")!;
   const status = section.querySelector<HTMLElement>("#son-status")!;

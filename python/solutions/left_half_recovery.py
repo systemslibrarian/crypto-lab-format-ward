@@ -1,0 +1,19 @@
+def recover(oracle) -> bytes:
+    sample = oracle.examples(8192)
+    known = sample["known"]
+    half_bits = sample["halfBits"]
+    ciphertexts = sample["ciphertexts"]
+    size = 1 << half_bits
+
+    def numeral(half: int) -> int:
+        return ((half & 1) << 1) | (half >> 1)
+
+    known_left = numeral(known >> half_bits)
+    votes = [0] * size
+    for tweak in range(sample["tweaks"]):
+        known_cipher_left = numeral(ciphertexts[2 * tweak] >> half_bits)
+        target_cipher_left = numeral(ciphertexts[2 * tweak + 1] >> half_bits)
+        votes[(target_cipher_left - known_cipher_left + known_left) % size] += 1
+    best = max(range(size), key=lambda candidate: (votes[candidate], -candidate))
+    recovered = (numeral(best) << half_bits) | (known & (size - 1))
+    return bytes([recovered])

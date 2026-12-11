@@ -1,4 +1,5 @@
 import { ROSTER, formatLeakage, matchFormats, releaseSyntheticRoster, type ShapeView } from './reidentification';
+import { readingNoteMarkup } from './reading';
 
 export function mountReidentification(): void {
   const section = document.createElement('section');
@@ -14,7 +15,7 @@ export function mountReidentification(): void {
     <p id="shape-status" role="status" aria-live="polite">Choose a release, then run.</p>
     <div id="shape-output" hidden></div>
     <p>Scope: a format-only attack on this complete eight-record auxiliary roster, with a uniform prior. A unique candidate here is not proof of identity in an incomplete real-world roster. This does not break FF1 or recover its key. Fixed-length padding removes this format distinction; it does not certify anonymity against other metadata or side information.</p>
-    <p>Source: <a href="https://eprint.iacr.org/2026/993">Boesgaard and Larsen, Format-Preserving Encryption Creates a Privacy Attack Surface for Re-Identification</a>, §3.1–3.2. The paper's real-world rates are not transferred to these invented records.</p>`;
+    <p class="hint">${readingNoteMarkup('shape-leakage')}</p>`;
   document.querySelector('main')!.append(section);
   const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const mode = get<HTMLSelectElement>('shape-mode'), view = get<HTMLSelectElement>('shape-view');

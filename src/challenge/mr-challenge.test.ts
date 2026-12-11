@@ -5,6 +5,7 @@
  * never read back from the challenger itself.
  */
 import { describe, expect, it } from "vitest";
+import { readFileSync } from 'node:fs';
 import { ff3_1EncryptUnchecked } from "../ff3";
 import { importFf3KeyFromHex, stringToSymbols } from "../ff1";
 import { ff3_1EncryptBatchUnchecked } from "./ff3-batch";
@@ -35,6 +36,20 @@ describe("batched FF3-1 matches the standard and the lab's WebCrypto FF3-1", () 
     for (const [key, radix, alphabet, pt, tweak, expected] of cases) {
       const [ct] = ff3_1EncryptBatchUnchecked(Buffer.from(key, "hex"), radix, [stringToSymbols(pt, alphabet)], [Buffer.from(tweak, "hex")]);
       expect(ct.map((d) => alphabet[d]).join("")).toBe(expected);
+    }
+  });
+  it('independently reproduces the shared browser/Python kit fixtures', () => {
+    const fixtures = JSON.parse(readFileSync('python/fixtures/vectors.json', 'utf8')) as Array<{
+      name: string; key: string; radix: number; plaintext: string; tweak: string; ciphertext: string;
+    }>;
+    for (const fixture of fixtures) {
+      const [ciphertext] = ff3_1EncryptBatchUnchecked(
+        Buffer.from(fixture.key, 'hex'),
+        fixture.radix,
+        [Array.from(fixture.plaintext, Number)],
+        [Buffer.from(fixture.tweak, 'hex')],
+      );
+      expect(ciphertext.join(''), fixture.name).toBe(fixture.ciphertext);
     }
   });
   it("equals ff3_1EncryptUnchecked on random 4-bit binary inputs and random tweaks", async () => {
@@ -86,7 +101,7 @@ async function playOnce(construction: MrConstruction, seed: string, q: number, a
   const platform = seededPlatform(seed);
   const game = await createMrChallenge(construction, platform);
   const response = (await game.oracles.examples(q)) as { known: number; ciphertexts: Uint8Array };
-  const outcome = await game.finish(answer(response));
+  const outcome = await game.finish(Uint8Array.of(answer(response)));
   return { platform, response, outcome, record: outcome.record as { known: number; target: number; guess: number } };
 }
 
@@ -155,13 +170,13 @@ describe("message-recovery game semantics", () => {
   it("an oracle error stays fatal for the rest of the game", async () => {
     const game = await createMrChallenge("ff3-1", seededPlatform("fatal"));
     await expect(game.oracles.examples(0)).rejects.toThrow(RangeError);
-    expect(() => game.finish(0)).toThrow("examples(q) needs an integer q from 1 through 8192.");
+    expect(() => game.finish(0 as never)).toThrow("examples(q) needs an integer q from 1 through 8192.");
   });
 
   it("rejects a result while a query is outstanding", async () => {
     const game = await createMrChallenge("swap-or-not", seededPlatform("pending"));
     const call = game.oracles.examples(2);
-    expect(() => game.finish(0)).toThrow("Await every oracle query before returning an answer.");
+    expect(() => game.finish(Uint8Array.of(0))).toThrow("Await every oracle query before returning an answer.");
     await call.catch(() => undefined);
   });
 

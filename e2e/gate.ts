@@ -128,6 +128,9 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
+  // Production intentionally boots dark-only; exercise the fully defined
+  // light palette directly without changing that public theme contract.
+  await page.locator('html').evaluate((root, selected) => root.setAttribute('data-theme', selected), theme);
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'reduced-motion emulation must actually be in effect',
@@ -140,7 +143,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('.panel')).toHaveCount(10);
   await expect(page.locator('#shape-leakage')).toHaveCount(1);
   // The message-recovery challenge (shared runner) and its swap-or-not contrast.
-  await expect(page.locator('#attack-challenge #student-state')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('#challenge #student-state')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('#swap-or-not-contrast')).toHaveCount(1);
 
   // First-paint content that arrives asynchronously or from JS wiring: the
