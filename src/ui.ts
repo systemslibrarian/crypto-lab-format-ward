@@ -168,6 +168,11 @@ function setBadge(id: string, ok: boolean, label: string): void {
 
 function wireStartHere(): void {
   const button = document.getElementById("start-run") as HTMLButtonElement | null;
+  if (!button) return;
+  const setPending = (pending: boolean): void => {
+    button.setAttribute("aria-busy", String(pending));
+    button.setAttribute("aria-disabled", String(pending));
+  };
   let revision = 0;
   let encryptionRequested = false;
   function clearResult(): void {
@@ -186,7 +191,7 @@ function wireStartHere(): void {
   const run = async (): Promise<void> => {
     const current = ++revision;
     clearResult();
-    disableButton("start-run");
+    setPending(true);
     setText("start-status", "Running…");
     try {
       const raw = getInputValue("start-plain").replace(/\s+/g, "");
@@ -230,10 +235,11 @@ function wireStartHere(): void {
       if (current !== revision) return;
       setText("start-status", (error as Error).message);
     } finally {
-      if (current === revision) enableButton("start-run");
+      if (current === revision) setPending(false);
     }
   };
-  button?.addEventListener("click", () => {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-busy") === "true") return;
     encryptionRequested = true;
     void run();
   });
@@ -241,7 +247,7 @@ function wireStartHere(): void {
     revision++;
     encryptionRequested = false;
     clearResult();
-    enableButton("start-run");
+    setPending(false);
     setText("start-status", "Input changed. Press Encrypt to check it.");
   });
   document.getElementById("start-tweak-toggle")?.addEventListener("change", () => {

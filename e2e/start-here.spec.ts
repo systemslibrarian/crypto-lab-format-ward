@@ -118,3 +118,47 @@ test('the on-ramp identifies its fixed example tweak and repeats deterministical
   await run.click();
   await expect(output).toHaveText('3092148360819288');
 });
+
+test('the first Encrypt control keeps keyboard focus through a failed request and retry', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await expect(page.locator('#vector-status')).toContainText('smoke check passed');
+  await page.locator('#start-plain').fill('0000000000000008');
+  await page.evaluate(() => {
+    const importKey = crypto.subtle.importKey.bind(crypto.subtle);
+    crypto.subtle.importKey = async (...args: Parameters<SubtleCrypto['importKey']>) => {
+      const count = Number(document.body.dataset.startImportCalls ?? 0) + 1;
+      document.body.dataset.startImportCalls = String(count);
+      if (count === 1) {
+        await new Promise<void>((resolve) => {
+          document.addEventListener('finish-start-import', () => resolve(), { once: true });
+        });
+        throw new Error('Classroom key could not be loaded');
+      }
+      return importKey(...args);
+    };
+  });
+  const encrypt = page.locator('#start-run');
+  const status = page.locator('#start-status');
+  const output = page.locator('#start-cipher-out');
+  await encrypt.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-start-import-calls', '1');
+  await expect(status).toHaveText('Running…');
+  await expect(encrypt).toBeFocused();
+  await expect(encrypt).toHaveAttribute('aria-busy', 'true');
+  await page.keyboard.press('Space');
+  await expect(page.locator('body')).toHaveAttribute('data-start-import-calls', '1');
+  await expect(output).toHaveText('—');
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-start-import')));
+  await expect(status).toHaveText('Classroom key could not be loaded');
+  await expect(encrypt).toBeFocused();
+  await expect(encrypt).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(output).toHaveText('3092148360819288');
+  await expect(encrypt).toBeFocused();
+  await expect(page.locator('body')).toHaveAttribute('data-start-import-calls', '2');
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).include('#start-run').include('#start-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
