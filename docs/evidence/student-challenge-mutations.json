@@ -1,33 +1,45 @@
 {
-  "recordedAt": "2026-12-07T17:15:54.605Z",
-  "baselinePassed": 20,
+  "recordedAt": "2026-12-11T08:07:19.243Z",
+  "baselinePassed": 21,
   "baselineBuildPassed": true,
+  "baselineBundle": {
+    "file": "dist/assets/index-BbhnAvXs.js",
+    "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+  },
   "validationCommand": "npm run build (tsc --noEmit && vite build)",
   "sources": {
-    "src/challenge/mr-challenge.ts": "e0fdd97f8646d6818542ced9b2cc82b66bd0f649ed96ea05dda17ac8a21f80f4",
+    "src/challenge/mr-challenge.ts": "c0431d6615c50c5f819e59420d5c5c4b699a399523dc09845f61117ea0484133",
     "src/challenge/ff3-batch.ts": "a62e9c36f9eaec7333cdb51b40b3e487744d7f3d279378bfba40ce3608ff6bc3"
   },
   "testsSha256": {
-    "src/challenge/mr-challenge.test.ts": "81050e8e6f62cd15ef4e34b9059aeef7ff67e261ce11100ad9e1a041cd6cc418",
-    "src/challenge/mr-statistics.test.ts": "e9379e25d87b5014409c3d9c7d696ea277a8c654903861aaf43a5c02763344a9"
+    "src/challenge/mr-challenge.test.ts": "fd3ba718af8fe05c26ea1cfda2b831e22bc85ef8975c008e4a27810d3fb0d641",
+    "src/challenge/mr-statistics.test.ts": "b90c402916c4a22fdca5a717402a6caf39b4f7fc120c703f4769b33b1c9cfae8"
   },
-  "runnerSha256": "86e1ad565f0acadf7e4bb7ba2554c208b927f127f9597aa4596374e0b5b2a1d1",
+  "runnerSha256": "d867415e9209c4018ab3e1ebf927610e80049bc18ec6713aa5ab43d04ae339c3",
   "sharedRunner": {
-    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
-    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
   },
   "mutations": [
     {
       "name": "checker compares the answer to the known message",
       "owner": "message-recovery game semantics the returns-X′ program never wins, and an answer equal to the target always does",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:127:33\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:142:33\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-D9roO7Iw.js",
+        "sha256": "88ff1763501dcabb71c640998ace2914b5bafcfbb9908aea19af13c9b7fc5e29"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "65ef159877e50df25d368d81652eca66f77651e48e22100e9c5a6d3f887b2bf9"
+        "src/challenge/mr-challenge.ts": "349736412d7f0f25bf2a82215add88ee59a1b8fbe0ec6ccf228dca325e047ef9"
       },
       "killed": true
     },
@@ -35,13 +47,21 @@
       "name": "inverted scorer",
       "owner": "message-recovery game semantics the returns-X′ program never wins, and an answer equal to the target always does",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:127:33\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:142:33\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-WGz47cib.js",
+        "sha256": "6facb231b8b90e91b7441e2e5299c3a4ee270715cf961aba7fff1335ccf1b0d8"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "660f32ec5fc6e8bd79af5eca842f1443b27b4bffeca2ffd4c5988244eabb7cb1"
+        "src/challenge/mr-challenge.ts": "921deed95b440003f9988e0421002134526d8faec8122116605a5f105a8f3e71"
       },
       "killed": true
     },
@@ -49,13 +69,21 @@
       "name": "left half of the target not fresh",
       "owner": "message-recovery game semantics samples every (L′, L, R) with L ≠ L′ across games, sharing R",
       "failureMessages": [
-        "AssertionError: expected 16 to be 48 // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:144:23\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 16 to be 48 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:159:23\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DmM3ti_y.js",
+        "sha256": "bd3f74840788ccf7c2f6666174062f35440c90f4750ccf23e5771411081f0c5b"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "060692a47b6b52760a34624fe369a6fbdd1e470088aa778e33cc6599ac08be61"
+        "src/challenge/mr-challenge.ts": "6f9433e7231aeef124445e424736e24580bee6a8763470f908b5086944facb62"
       },
       "killed": true
     },
@@ -63,7 +91,7 @@
       "name": "right half not shared",
       "owner": "message-recovery game semantics samples every (L′, L, R) with L ≠ L′ across games, sharing R",
       "failureMessages": [
-        "AssertionError: expected +0 to be 1 // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:140:32\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected +0 to be 1 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:155:32\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "message-recovery success rates match the brief's predictions FF3-1, q = 8192: LHR ≈ 0.951; xor group ≈ 0.628; no reversal ≈ 0.412",
@@ -73,8 +101,16 @@
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DIUpH9_-.js",
+        "sha256": "9d0ec5bd0276c063a3d0f265251020ef63b9c2665b7ab4f4a4793b5e980d3502"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "c76430e4bcf6d82c4b19ffd05269f10a14d480fd8ade4eaf93be79b811df5267"
+        "src/challenge/mr-challenge.ts": "6a67ad4e72be26cb16e14a318ed31dda3371ebfb122a9ea27b4ba64f189f9e90"
       },
       "killed": true
     },
@@ -82,15 +118,23 @@
       "name": "known and target under different tweaks",
       "owner": "message-recovery game semantics replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1",
       "failureMessages": [
-        "AssertionError: expected +0 to be 6 // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:101:47\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected +0 to be 6 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:116:47\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "message-recovery success rates match the brief's predictions FF3-1, q = 8192: LHR ≈ 0.951; xor group ≈ 0.628; no reversal ≈ 0.412"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-4g4z4gX2.js",
+        "sha256": "07ce6c73898175f98a1393554adfc63c4eb682dbcd318d98d2abc7c642cf04db"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "295795492c3249c122af2c21f63da5d1dbe111d0d62debab40262a4e1110eb6f"
+        "src/challenge/mr-challenge.ts": "1c33b4116fcab1aceb53b8f7ff905a29fce28b62d9f51645897d77a47b81bcd4"
       },
       "killed": true
     },
@@ -98,15 +142,23 @@
       "name": "pair order swapped",
       "owner": "message-recovery game semantics replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1",
       "failureMessages": [
-        "AssertionError: expected 6 to be 4 // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:100:43\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 6 to be 4 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:115:43\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "message-recovery success rates match the brief's predictions FF3-1, q = 8192: LHR ≈ 0.951; xor group ≈ 0.628; no reversal ≈ 0.412"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-CdPR1v2P.js",
+        "sha256": "a58c8ac0c55b88666fa13ca6badd2ca90d26dc76c49a5c8ee58f895d11fce341"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "37adad1ec8b1850ae225e643717d489bd07013b5b62052b994b5cde88cf75722"
+        "src/challenge/mr-challenge.ts": "f0cbbd52e5e80b168756ca84e1123b2eeab8aff552e703f98d187bf8ae987a19"
       },
       "killed": true
     },
@@ -114,13 +166,21 @@
       "name": "null control secretly runs FF3-1",
       "owner": "message-recovery success rates match the brief's predictions null construction: the FF3-1 program falls to the 1/3 baseline",
       "failureMessages": [
-        "AssertionError: expected 0.9416666666666667 to be less than 0.46\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-statistics.test.ts:67:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 0.9416666666666667 to be less than 0.46\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-statistics.test.ts:67:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DaNM95gM.js",
+        "sha256": "0e0e0892a9b81b77de6dc5797b52e5e8e29afe598e5c68cbd5c57771ed2a415c"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "ccaf8e56ede85523e703aaf77e1c409e016aa60d2205b98c9b0df80a95fec08f"
+        "src/challenge/mr-challenge.ts": "3b84d61ebcb6104cd1512b64f7588de01675031dd26740abdc536f45503b2730"
       },
       "killed": true
     },
@@ -128,15 +188,23 @@
       "name": "swap-or-not with 4 rounds",
       "owner": "message-recovery game semantics swap-or-not matches an independent reimplementation of CL16264 Fig. 1 at 108 rounds",
       "failureMessages": [
-        "AssertionError: one draw of 3 bytes per round per tweak, for 108 rounds: expected undefined to be an instance of Uint8Array\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:108:78\n    at a"
+        "AssertionError: one draw of 3 bytes per round per tweak, for 108 rounds: expected undefined to be an instance of Uint8Array\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations"
       ],
       "otherFailures": [
         "message-recovery success rates match the brief's predictions swap-or-not, 108 rounds: the FF3-1 program falls to the 1/3 baseline"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-Q3X-kGpn.js",
+        "sha256": "7e3c7b2a39b16e0db1899a3f61adb0422e3fb8a34d60c530c66b771630eb9db3"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "6989254f043c60982aa871d11580a9a316b27ae4862ede7f4bf73736f942f459"
+        "src/challenge/mr-challenge.ts": "311ac4bedd94104e4173ad2b5acd96fe92589c32fecf55114d0e4918a31d709b"
       },
       "killed": true
     },
@@ -144,13 +212,21 @@
       "name": "swap-or-not decides on min instead of max",
       "owner": "message-recovery game semantics swap-or-not matches an independent reimplementation of CL16264 Fig. 1 at 108 rounds",
       "failureMessages": [
-        "AssertionError: expected 4 to be 14 // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:112:43\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 4 to be 14 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:127:43\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DUKQ36qU.js",
+        "sha256": "bf04fda92fcaded9d4afa1e796f5ae504752338356d047a104f043f932eeb034"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "c0544c176a4166d10a0d7e61564c5b913abf82d547b34a9fc8d6511163cbda87"
+        "src/challenge/mr-challenge.ts": "e07184c04dda9d7b61b8208d2624c36c3d11b6b12ff141ca755323b90611429e"
       },
       "killed": true
     },
@@ -158,13 +234,21 @@
       "name": "warm-up Feistel with 2 rounds",
       "owner": "message-recovery success rates match the brief's predictions warm-up, q = 128: LHR ≈ 0.746",
       "failureMessages": [
-        "AssertionError: expected 1 to be less than 0.83\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-statistics.test.ts:60:18\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 1 to be less than 0.83\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-statistics.test.ts:60:18\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-C8Ac8OZv.js",
+        "sha256": "3ba510ac0ed714244d2e73a9c522015e0dd417c81da28d8940cc5d7478f700b2"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "fa878f44362da63def438801a2dcba549384e2e7c7635bbe899bf06a301fbfc5"
+        "src/challenge/mr-challenge.ts": "34f854682591473d03ef14a140797ad19636f6ee0cf1ee3739dea62afaaadf91"
       },
       "killed": true
     },
@@ -172,15 +256,24 @@
       "name": "FF3-1 round index dropped",
       "owner": "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 reproduces every NIST ACVP FF3-1 sample vector the lab pins",
       "failureMessages": [
-        "AssertionError: expected '2510350368' to be '8901801106' // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:37:51\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-format-wa"
+        "AssertionError: expected '2510350368' to be '8901801106' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:38:51\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at r"
       ],
       "otherFailures": [
+        "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 independently reproduces the shared browser/Python kit fixtures",
         "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 equals ff3_1EncryptUnchecked on random 4-bit binary inputs and random tweaks",
         "message-recovery game semantics replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1",
         "message-recovery success rates match the brief's predictions FF3-1, q = 8192: LHR ≈ 0.951; xor group ≈ 0.628; no reversal ≈ 0.412"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-ujJo9J5k.js",
+        "sha256": "582ec84ff4e8bbae5e4773db29d1439f5405256d2c57e2fbe0af3c3ae0958638"
+      },
       "mutatedSha256": {
         "src/challenge/ff3-batch.ts": "d996cfbc7921e37568faa0c22abfb6bdb9aeee6448f9b8ce08d95ac374258b51"
       },
@@ -190,14 +283,23 @@
       "name": "FF3-1 key not byte-reversed",
       "owner": "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 reproduces every NIST ACVP FF3-1 sample vector the lab pins",
       "failureMessages": [
-        "AssertionError: expected '0029591633' to be '8901801106' // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:37:51\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-format-wa"
+        "AssertionError: expected '0029591633' to be '8901801106' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:38:51\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at r"
       ],
       "otherFailures": [
+        "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 independently reproduces the shared browser/Python kit fixtures",
         "batched FF3-1 matches the standard and the lab's WebCrypto FF3-1 equals ff3_1EncryptUnchecked on random 4-bit binary inputs and random tweaks",
         "message-recovery game semantics replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-K83lyZqH.js",
+        "sha256": "5bca1e7f1cd0f873cb3fc43b70bbb671c3ca320203ece334589e96b67ea2891c"
+      },
       "mutatedSha256": {
         "src/challenge/ff3-batch.ts": "a8a824f93eebffef7c83f6a65ee371fdcca9d5d96fdfdb4bb09ce89a835d4530"
       },
@@ -207,13 +309,21 @@
       "name": "examples() callable twice",
       "owner": "message-recovery game semantics a second examples() call aborts the game, and the failure stays fatal",
       "failureMessages": [
-        "Error: promise resolved \"{ known: 8, domainBits: 4, …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1696:22)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:150:43\n    at async file:///home/claude/src/crypto-la"
+        "Error: promise resolved \"{ known: 8, domainBits: 4, …(3) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test."
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-CyLb1FDA.js",
+        "sha256": "655a057394365c21b6342c9c9fd8b9dc5ff384264f96f00c26c2ce70e01ba343"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "e7fe3ba6c27fadecd8b01a19d7b74452a33b2f8c0d062eeb50c273709f8a6b77"
+        "src/challenge/mr-challenge.ts": "76bef10eb541ed08a96ce4f9bbe14ad8999e899dfc8f9e685663d372a242ddff"
       },
       "killed": true
     },
@@ -221,15 +331,23 @@
       "name": "forgotten sticky failure",
       "owner": "message-recovery game semantics an oracle error stays fatal for the rest of the game",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:158:34\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vite"
+        "AssertionError: expected [Function] to throw error including 'examples(q) needs an integer q from 1…' but got 'Return exactly one byte whose value i…'\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/for"
       ],
       "otherFailures": [
         "message-recovery game semantics a second examples() call aborts the game, and the failure stays fatal"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-rOcZTOUw.js",
+        "sha256": "4d0f8d43d0fb2f6cb2aa47ed00e74a6f9baef2dedc8dd66f33f5fb35ad5846c2"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "a8af29d8680740bcb45c50273d44a275a639fbf187eeb6b19b400f142a03bd1b"
+        "src/challenge/mr-challenge.ts": "4b9ce096c1be268f103d1b4f2e5cf412e35f5ac8847328cc3158ef2d3c079b3b"
       },
       "killed": true
     },
@@ -237,13 +355,21 @@
       "name": "scored with pending query",
       "owner": "message-recovery game semantics rejects a result while a query is outstanding",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:164:34"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:179:49"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-Z7WeS1IY.js",
+        "sha256": "d24b3d95f2dd358602dea26e6beb6646b283ea0711483f6f610ee35a000dcbb2"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "4ad609ff32f2be34d9013c5adb20166e51615f99f6b6254c873bfd89873380fd"
+        "src/challenge/mr-challenge.ts": "880280661e6d423e6c555c60c4ad4c0afd7a52efc1921a9966c4c38859016a2f"
       },
       "killed": true
     },
@@ -251,7 +377,7 @@
       "name": "q not honoured",
       "owner": "message-recovery game semantics returns exactly 2q ciphertext bytes for the q the program asked for",
       "failureMessages": [
-        "AssertionError: expected Uint8Array[ 7, 0, 7, 10, 12, 3, …(16375) ] to have a length of 2 but got 16384\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1864:20)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:120:36\n    at async file:///home/cl"
+        "AssertionError: expected Uint8Array[ 7, 0, 7, 10, 12, 3, …(16375) ] to have a length of 2 but got 16384\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1864:20)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challeng"
       ],
       "otherFailures": [
         "message-recovery game semantics replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1",
@@ -259,8 +385,16 @@
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-I6e-1gPt.js",
+        "sha256": "4e5130fa0dd0817541a71f5fd06342f7d5e94c738e3366a513696636957c2a19"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "1bc79d761388fc9bbf28b9cbe6343039dd2608bb65b9596413c1965c25c738a8"
+        "src/challenge/mr-challenge.ts": "44dc37e9f2264535c4366fc2a62873da777aa693e4766fe6f2ff269f465ccd26"
       },
       "killed": true
     },
@@ -268,13 +402,21 @@
       "name": "control response becomes a plain Array",
       "owner": "message-recovery game semantics every construction on the 4-bit domain returns the same response representation and the same exact errors",
       "failureMessages": [
-        "AssertionError: expected [ 6, +0, 3, 12, 5, 11, 2, +0, 4, 5 ] to be an instance of Uint8Array\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:175:29\n    at async file:///home/claude/src/c"
+        "AssertionError: expected [ 6, +0, 3, 12, 5, 11, 2, +0, 4, 5 ] to be an instance of Uint8Array\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-chall"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DMclzEz1.js",
+        "sha256": "b28d84fa7bf5a7c1a13772085290ce12213ed154e220efcb6b23da3a89e3ed67"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "1a24da56fb98a9472613d75234f33ce950e93d7c0a733752245a5e0667c429a1"
+        "src/challenge/mr-challenge.ts": "1ccafebf4cd0d27286af58bcf0bc65db7e43c9655eeb5f343aeac4e48d378459"
       },
       "killed": true
     },
@@ -282,18 +424,30 @@
       "name": "construction-dependent error message",
       "owner": "message-recovery game semantics every construction on the 4-bit domain returns the same response representation and the same exact errors",
       "failureMessages": [
-        "AssertionError: expected 'RangeError: examples(q) needs an inte…' to be 'RangeError: examples(q) needs an inte…' // Object.is equality\n    at /tmp/format-ward-challenge-mutations-rADQIA/src/challenge/mr-challenge.test.ts:190:25\n    at async file:///home/claude/src/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 'RangeError: examples(q) needs an inte…' to be 'RangeError: examples(q) needs an inte…' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/format-ward-challenge-mutations-50kLRA/src/challenge/mr-challenge.test.ts:205:25\n    at async file:///Users/gmcas/repos/crypto-lab-format-ward/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineBundle": {
+        "file": "dist/assets/index-BbhnAvXs.js",
+        "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+      },
+      "mutatedBundle": {
+        "file": "dist/assets/index-DaTz_3wE.js",
+        "sha256": "7778644a73c2c17649001db01fbd04465944c4616923c835b8ea1785a73d1d1a"
+      },
       "mutatedSha256": {
-        "src/challenge/mr-challenge.ts": "48fb260fb2701cfc0ec49f3531573f9e117de2d6452fe8a942491143fe1e8c4b"
+        "src/challenge/mr-challenge.ts": "af7e051b40d52066ee81d96346aa3a83f97a3d80cbaea8208e11d7d0517b963f"
       },
       "killed": true
     }
   ],
-  "restoredPassed": 20,
+  "restoredPassed": 21,
+  "restoredBundle": {
+    "file": "dist/assets/index-BbhnAvXs.js",
+    "sha256": "630f0ccd3ca36200dc17ba2c0733588c6d470e0ccbe2e3d9df23604677bfe7a6"
+  },
   "restored": true,
   "allKilled": true
 }
