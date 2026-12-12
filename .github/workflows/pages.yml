@@ -20,12 +20,12 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" == '6659cd943bd0ee8d67d93e2d0044656da953ccce' ]]
+          [[ "$(git rev-parse HEAD^)" == '1d5eb053979c354fad7261eb718be4776af3e0ad' ]]
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
           test "$source" = '80fb8341a53e2b0f07736fb897b3c66c0ac0343828b61b788f6cb0066ac5fa2f'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 24
+          node-version: 24.22.3
           cache: npm
       - run: npm ci
       - name: Check the ordinary FF1 walkthrough and comparison
@@ -43,13 +43,13 @@ jobs:
           set -euo pipefail
           expected=$(mktemp)
           cat > "$expected" <<'SHA256'
-          b7cf1a6c36ccd9f3e03d169af24dc18906eb3d4cd945f1604688a61bc684ce5a  dist/assets/index-7JUu4SnF.js
-          85efc26f5369bb00f3a6a0097c5f3e71d197d604ac491b1c84d76a7a22bfccb3  dist/assets/index-7JUu4SnF.js.map
           fa758211d76333986b2c78236a3ffd3b31ec0c100902f11f8786d7c0797674a5  dist/assets/index-CfwTuxHj.css
-          dfc056ea7047755e6e2283a1cad289e9830728351cd302d4f57834c826d92ae4  dist/assets/runtime-pUI-0A8p.js
-          794133adb8328122699449cc30acd7395c0694f638d6a88c74e67a133c059f54  dist/assets/runtime-pUI-0A8p.js.map
+          43ce3115a4cc950023cf60dbfa8c73ce90733897ad7892de9f8f50ba58976dd5  dist/assets/index-CzR2e01R.js
+          426d2e3fe80e0cdc77ad27c0d2c7772717453b894fb34e8316569fd9044ab95e  dist/assets/index-CzR2e01R.js.map
+          454a1e41b99af743048cc80caac3fa8b95ce1d6fa1141a4a01be1ee7689625ae  dist/assets/runtime-DovSXZho.js
+          edf77f9a011e4caac9e894190e94e2146b325cc60485c5f6092e4e7ca8b46860  dist/assets/runtime-DovSXZho.js.map
           fb66a17aff9fb3c7bc053444e83d5826a628a3f55ae1427d785379266a159728  dist/format-ward-python-kit.zip
-          85d990eda3cec73495ccf647bbe8adac6a7818678aa024b86a06650158b0eb47  dist/index.html
+          7a17f797c243e5cd29fe6f67ffcef5ea6bdf862f924c3a2bd08384d8c0323666  dist/index.html
           8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
           22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
           e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm
