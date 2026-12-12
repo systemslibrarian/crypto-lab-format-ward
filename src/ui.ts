@@ -662,8 +662,11 @@ function wireRoundsPanel(): void {
     }
     if (feistelA) feistelA.innerHTML = halfMarkup(prevA, aStr);
     if (feistelB) feistelB.innerHTML = halfMarkup(prevB, bStr);
+    const focused = document.activeElement;
     if (prevBtn) prevBtn.disabled = state.step === 0;
     if (nextBtn) nextBtn.disabled = state.step >= rounds.length;
+    if (focused === prevBtn && prevBtn?.disabled) nextBtn?.focus();
+    if (focused === nextBtn && nextBtn?.disabled) prevBtn?.focus();
   }
 
   function stopPlay(): void {
