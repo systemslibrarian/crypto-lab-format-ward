@@ -1,6 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the cited six-digit estimate remains separate from the selected classroom domain', async ({ page }) => {
+  await page.goto('./');
+  const domain = page.getByLabel('Domain: number of decimal digits (radix 10)');
+  const comparison = page.locator('.attack-feasibility');
+  const estimate = comparison.locator('#feas-beyne');
+  await expect(comparison).toContainText('FF3-1 distinguisher for six decimal digits');
+  await expect(estimate).toContainText('distinguishing advantage of at least 0.1');
+  await expect(estimate).toContainText('Published estimate only');
+  await expect(comparison.locator('#feas-codebook')).toContainText('10,000 queries');
+  const publishedEstimate = await estimate.innerText();
+  await domain.selectOption('3');
+  await expect(comparison.locator('#feas-codebook')).toContainText('1,000 queries');
+  await expect(estimate).toHaveText(publishedEstimate);
+  await expect(page.locator('#attack-status')).toHaveText('Idle.');
+});
+
 test('historical and ZIP guidance distinguish domain size from a security verdict', async ({ page }) => {
   await page.goto('./');
   const references = page.getByRole('region', { name: 'References and verification status' });

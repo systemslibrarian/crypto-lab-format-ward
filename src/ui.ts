@@ -1109,11 +1109,11 @@ function template(): string {
           </dl>
           <p id="attack-verdict" role="status"></p>
         </div>
-        <h3 class="sub-h">The numbers, computed for these parameters</h3>
+        <h3 class="sub-h">Selected domain and published comparison</h3>
         <dl class="attack-rows attack-feasibility">
           <div><dt>Codebook cost (queries = domain size)</dt><dd id="feas-codebook" class="mono">—</dd></div>
           <div><dt>Meets the 2025 draft FF1 minimum of 10<sup>6</sup> values?</dt><dd id="feas-floor" class="mono">—</dd></div>
-          <div><dt>Beyne (2021) FF3-1 distinguisher (cited)</dt><dd id="feas-beyne" class="mono">—</dd></div>
+          <div><dt>Beyne (2021) FF3-1 distinguisher for six decimal digits</dt><dd id="feas-beyne" class="mono">—</dd></div>
         </dl>
       </section>
 
@@ -1543,7 +1543,7 @@ function renderFeasibility(length: number): void {
       ? `yes (${nf.format(f.domainSize)} ≥ ${nf.format(f.nistFloor)})`
       : `NO — ${nf.format(f.domainSize)} is below the proposed FF1 minimum of ${nf.format(f.nistFloor)} values.`,
   );
-  setText("feas-beyne", `≈ ${nf.format(f.beyneQueries)} chosen queries (2^23) — not run here`);
+  setText("feas-beyne", `≈ ${nf.format(f.beyneQueries)} chosen queries (2^23) for distinguishing advantage of at least 0.1 in the paper's model. Published estimate only.`);
 }
 
 function wireCodebookAttack(): void {
