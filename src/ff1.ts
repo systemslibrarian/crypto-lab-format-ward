@@ -200,9 +200,9 @@ function buildP(radix: number, n: number, u: number, tweakLength: number): Uint8
  * merely *recommended* 1,000,000. Following Hoang-Tessaro-Trieu and related
  * analysis, Draft SP 800-38G Rev. 1 promotes that recommendation to a
  * requirement: "radix^minlen >= 1 000 000", stated in the prerequisites for
- * FF1.Encrypt / FF1.Decrypt (Rev. 1 2nd public draft, February 2025). Rev. 1 is
- * the revision that defines FF3-1, and the same bound applies to it. We enforce
- * the Rev. 1 bound, not the retired 100.
+ * FF1.Encrypt / FF1.Decrypt (Rev. 1 2nd public draft, February 2025). The 2019
+ * initial draft applied the same proposed minimum to FF3-1. The second draft
+ * drops FF3-1. This implementation enforces the proposed one-million floor.
  *
  * Computing radix^n with Math.pow loses precision and overflows to Infinity for
  * large n, so the check is done with BigInt.

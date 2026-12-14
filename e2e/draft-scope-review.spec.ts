@@ -1,0 +1,26 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('historical and ZIP guidance distinguish domain size from a security verdict', async ({ page }) => {
+  await page.goto('./');
+  const references = page.getByRole('region', { name: 'References and verification status' });
+  await expect(references).toContainText('The second public draft retains FF1 and drops FF3 and FF3-1');
+  await expect(references).toContainText('one million values is a parameter floor');
+  const mask = page.getByRole('article', { name: /SSN \/ Phone \/ Postal Code/ });
+  await expect(mask).toContainText('2025 second public draft');
+  await expect(mask).toContainText('Fixed padding still represents at most 100,000 distinct ZIP strings.');
+  await mask.getByLabel('Format', { exact: true }).selectOption('ssn');
+  await mask.getByLabel('Value').fill('000-00-0001');
+  await mask.getByRole('button', { name: 'Encrypt + Decrypt' }).press('Enter');
+  await expect(page.locator('#mask-back')).toHaveText('000-00-0001');
+  await mask.getByLabel('Format', { exact: true }).selectOption('zip');
+  await mask.getByLabel('Value').fill('00001');
+  await expect(page.locator('#mask-back')).toHaveText('-');
+  await mask.getByRole('button', { name: 'Encrypt + Decrypt' }).press('Enter');
+  await expect(page.locator('#mask-status')).toContainText('10^5 is below the proposed FF1 minimum');
+  await expect(page.locator('#mask-out')).toHaveText('-');
+
+  const report = await new AxeBuilder({ page }).include('article:has(#panel2-heading)')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(report.violations).toEqual([]);
+});

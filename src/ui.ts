@@ -1134,8 +1134,9 @@ function template(): string {
       </section>
 
       <section class="refs" aria-label="References and verification status">
-        <p class="warning" role="note">Security note: FF3-1 is removed from Draft SP 800-38G Rev. 1 and must not be used
-        in new systems. Use FF1 (domain &ge; 10<sup>6</sup>), or better, one of the alternatives in the Scope section above.</p>
+        <p class="warning" role="note">Security note: The second public draft retains FF1 and drops FF3 and FF3-1.
+        This lesson keeps FF3-1 for historical comparison. The proposed minimum of one million values is a parameter floor.
+        The choice to use format-preserving encryption also depends on the data and the system's security requirements.</p>
         <p>Primary sources:
           <a href="https://csrc.nist.gov/pubs/sp/800/38/g/upd1/final" target="_blank" rel="noopener">SP 800-38G (2016, final)</a> ·
           <a href="https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd" target="_blank" rel="noopener">Draft SP 800-38G Rev. 1, 2nd public draft (Feb 2025)</a> ·
@@ -1237,12 +1238,11 @@ function template(): string {
               <option value="zip">ZIP (XXXXX) — below the Rev. 1 domain floor</option>
             </select>
           </div>
-          <p class="callout">Note on the ZIP option: five decimal digits is a domain of 10<sup>5</sup> = 100,000, under the
-          <strong>radix<sup>minlen</sup> &ge; 1,000,000</strong> floor that Draft SP 800-38G Rev. 1 requires. It cleared the
-          original SP 800-38G bound of 100; it does not clear Rev. 1. This demo enforces Rev. 1, so the option is kept and
-          <em>refuses to run</em> — that rejection is the exhibit. Encrypting a bare 5-digit postal code with FPE means an
-          attacker with oracle access builds the whole codebook in 100,000 queries. Fixed padding leaves only 100,000
-          possible original ZIP strings. If a design needs to protect a standalone ZIP, assess a different data protection design.</p>
+          <p class="callout">Five decimal digits give 10<sup>5</sup> = 100,000 possible strings. This clears the
+          numerical minimum of 100 in the original 2016 recommendation. The 2025 second public draft raises the FF1
+          minimum to <strong>1,000,000</strong>. This lesson applies the proposed floor and intentionally refuses the ZIP example.
+          Fixed padding still represents at most 100,000 distinct ZIP strings. If a design needs to protect a standalone ZIP,
+          assess a different data protection design.</p>
           <div class="field">
             <label for="mask-plain">Value</label>
             <input id="mask-plain" type="text" inputmode="text" autocomplete="off" value="123-45-6789" />
