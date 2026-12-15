@@ -1301,14 +1301,14 @@ function template(): string {
           <p id="cmp-timing-scope">Each time is one encryption in this browser with the current inputs. Device, browser and run conditions affect it. A speed comparison requires repeated measurements under controlled conditions.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Security comparison table">
             <table>
-              <caption class="sr-only">FF1 vs FF3-1 security comparison</caption>
+              <caption class="sr-only">Security comparison of FF1, FF3 and FF3-1</caption>
               <thead>
-                <tr><th scope="col">Algorithm</th><th scope="col">Status</th><th scope="col">Security note</th></tr>
+                <tr><th scope="col">Algorithm</th><th scope="col">2025 revision draft</th><th scope="col">Research finding</th></tr>
               </thead>
               <tbody>
-                <tr><td>FF1</td><td>Retained by the 2025 Rev. 1 draft</td><td>The 10<sup>6</sup> minimum is a parameter floor, not a security guarantee. Hoang&ndash;Tessaro&ndash;Trieu analyze parameter-dependent, multi-target known-plaintext recovery under many known tweaks; their paper does not classify every domain on either side of that floor.</td></tr>
-                <tr><td>FF3</td><td>Broken; dropped from the 2025 Rev. 1 draft</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
-                <tr><td>FF3-1</td><td>Broken; dropped from the 2025 Rev. 1 draft</td><td>Linear attack on the alternating tweak schedule: a 10<sup>6</sup> domain (Feistel half N = 1000) distinguished with advantage &ge; 1/10 in about 2<sup>23</sup> queries (Beyne, 2021).</td></tr>
+                <tr><td>FF1</td><td>Retained</td><td>The 10<sup>6</sup> minimum is a parameter floor, not a security guarantee. Hoang&ndash;Tessaro&ndash;Trieu analyze parameter-dependent, multi-target known-plaintext recovery under many known tweaks; their paper does not classify every domain on either side of that floor.</td></tr>
+                <tr><td>FF3</td><td>Dropped</td><td>Message recovery in about N<sup>11/6</sup> chosen plaintexts, N<sup>5</sup> time (Durak &amp; Vaudenay, 2017).</td></tr>
+                <tr><td>FF3-1</td><td>Dropped</td><td>Beyne (2021) distinguishes a 10<sup>6</sup>-value domain (Feistel half N = 1000) from an ideal tweakable cipher with advantage &ge; 1/10 in about 2<sup>23</sup> queries. The paper reports partial message recovery as a separate result.</td></tr>
               </tbody>
             </table>
           </div>

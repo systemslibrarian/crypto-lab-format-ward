@@ -40,3 +40,24 @@ test('historical and ZIP guidance distinguish domain size from a security verdic
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(report.violations).toEqual([]);
 });
+
+test('the comparison names distinct FF3 and FF3-1 findings and the draft decision', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const table = page.getByRole('table', { name: 'Security comparison of FF1, FF3 and FF3-1' });
+  const result = (scheme: string) => table.getByRole('row').filter({
+    has: page.getByRole('cell', { name: scheme, exact: true })
+  });
+  await expect(table.getByRole('columnheader', { name: '2025 revision draft' })).toBeVisible();
+  await expect(result('FF1').getByRole('cell', { name: 'Retained', exact: true })).toBeVisible();
+  await expect(result('FF3').getByRole('cell', { name: 'Dropped', exact: true })).toBeVisible();
+  await expect(result('FF3-1').getByRole('cell', { name: 'Dropped', exact: true })).toBeVisible();
+  await expect(result('FF3')).toContainText('Message recovery');
+  await expect(result('FF3-1')).toContainText('distinguishes');
+  await expect(result('FF3-1')).toContainText('partial message recovery as a separate result');
+  await expect(page.locator('#cmp-status')).toHaveText('Idle.');
+  const audit = await new AxeBuilder({ page }).include('[aria-label="Security comparison table"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
