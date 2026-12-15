@@ -18,6 +18,7 @@ test('the cited six-digit estimate remains separate from the selected classroom 
 });
 
 test('historical and ZIP guidance distinguish domain size from a security verdict', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const references = page.getByRole('region', { name: 'References and verification status' });
   await expect(references).toContainText('The second public draft retains FF1 and drops FF3 and FF3-1');
