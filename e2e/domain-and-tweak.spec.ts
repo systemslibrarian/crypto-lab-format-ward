@@ -62,17 +62,29 @@ test('tweak comparisons retire old evidence and distinguish measurement from exp
 });
 
 test('equality evidence follows the current input list', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const list = page.locator('#fail-eq-list');
   const table = page.locator('#fail-eq-tablewrap');
   const button = page.locator('#fail-eq-run');
+  const status = page.locator('#fail-eq-status');
   await list.fill('100000\n200000\n100000');
-  await button.click();
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  await expect(status).toHaveText('Repeated ciphertext values: 1. Rows with repeated ciphertext: 2 of 3.');
   await expect(table.locator('tbody tr')).toHaveCount(3);
   const rows = table.locator('tbody tr');
   expect(await rows.nth(0).locator('td code').nth(1).textContent()).toBe(
     await rows.nth(2).locator('td code').nth(1).textContent()
   );
+  await list.fill('100000\n200000\n300000');
+  await expect(table).toBeHidden();
+  await button.press('Enter');
+  await expect(status).toHaveText('Repeated ciphertext values: 0. Rows with repeated ciphertext: 0 of 3.');
+  await expect(table.locator('.leak-tag')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#fail-eq-status').include('#fail-eq-tablewrap')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(results.violations).toEqual([]);
   await list.fill('100000\n3');
   await expect(table).toBeHidden();
   await button.click();

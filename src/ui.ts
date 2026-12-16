@@ -863,12 +863,11 @@ function wireFailLab(): void {
         // Hidden until it has rows, like #attack-output: a header-only table is
         // a focusable scroll region with nothing in it.
         eqTable?.removeAttribute("hidden");
-        const dupes = results.filter((r) => (ctCounts.get(r.ct) ?? 0) > 1).length;
+        const repeatCounts = [...ctCounts.values()].filter((count) => count > 1);
+        const repeatedRows = repeatCounts.reduce((total, count) => total + count, 0);
         setText(
           "fail-eq-status",
-          dupes > 0
-            ? `${dupes} ciphertext(s) repeat — identical plaintexts produced identical ciphertexts. Frequency analysis is now possible on this dataset.`
-            : "No duplicates in the input — try adding a repeated plaintext."
+          `Repeated ciphertext values: ${repeatCounts.length}. Rows with repeated ciphertext: ${repeatedRows} of ${results.length}.`
         );
       } catch (error) {
         if (isCurrent()) setText("fail-eq-status", (error as Error).message);
@@ -1454,7 +1453,7 @@ function template(): string {
         </div>
 
         <h3 class="sub-h">1. Equality leak — same plaintext → same ciphertext</h3>
-        <p class="callout">FPE is deterministic on (key, tweak). If you re-use both across a dataset, repeated values stay visibly repeated. This is why frequency-based attacks still work on FPE-protected fields.</p>
+        <p class="callout">FPE is deterministic on (key, tweak). If you re-use both across a dataset, repeated values stay visibly repeated. An observer can count how often a ciphertext appears. Matching a frequency to a particular plaintext value requires additional information.</p>
         <div class="field">
           <label for="fail-eq-list">Plaintexts (one per line, at least ${MIN_DECIMAL_LENGTH} digits each)</label>
           <!-- Six digits, not four: this lab's FF1 enforces the Rev. 1 floor of

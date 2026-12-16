@@ -240,7 +240,7 @@ const STATES: State[] = [
     label: 'failure lab / leak rows + avalanche diff + both verdicts',
     drive: async (page) => {
       await page.locator('#fail-eq-run').click();
-      await expect(page.locator('#fail-eq-status')).toContainText('ciphertext(s) repeat');
+      await expect(page.locator('#fail-eq-status')).toHaveText('Repeated ciphertext values: 2. Rows with repeated ciphertext: 4 of 5.');
       await expect(page.locator('#fail-eq-tablewrap')).toBeVisible();
       await expect(page.locator('#fail-eq-tbody tr')).toHaveCount(5);
       await expect(page.locator('#fail-eq-tbody .leak-tag')).toHaveCount(4);
