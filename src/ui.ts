@@ -119,7 +119,7 @@ async function runVectorSmokeCheck(): Promise<void> {
 
     const ok = ff1CtStr === ff1Expected && ff3CtStr === ff3Expected;
     if (ok) {
-      setText("vector-status", "NIST smoke check passed (FF1 + FF3-1 vectors).");
+      setText("vector-status", "Vector smoke check passed: FF1 (AES-256) and historical FF3-1 (AES-128) each matched one published encryption example.");
       return;
     }
 
@@ -1147,7 +1147,9 @@ function template(): string {
         in response to it, so citing that paper as the reason FF3-1 is unsafe is a common but incorrect shortcut — the
         paper that broke FF3-1 itself is Beyne (2021), and it is a linear attack on the tweak schedule, not a
         differential one.</p>
-        <p id="vector-status" aria-live="polite">Running NIST vector smoke checks…</p>
+        <p id="vector-status" aria-live="polite">Checking two published encryption examples…</p>
+        <p class="hint">These example outputs check two individual encryptions. The browser demo has no NIST validation.
+          The interactive FF3-1 comparison uses AES-256.</p>
       </section>
 
       <section class="panel start-here" aria-labelledby="start-heading">

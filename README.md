@@ -43,6 +43,8 @@ An inline glossary near the top of the page defines radix, tweak, domain, Feiste
 - Deterministic equality leakage from key and tweak reuse: reusing the same key and tweak over repeated identifiers can reveal when plaintext values repeat.
 - Alphabet-to-symbol mapping implementation bugs: if an input character is outside the declared alphabet or mapping is inconsistent, encryption fails or yields invalid in-domain behavior.
 
+The browser checks one FF1 AES-256 encryption against [NIST FF1 Sample #8](https://csrc.nist.gov/csrc/media/projects/cryptographic-standards-and-guidelines/documents/examples/ff1samples.pdf#page=76) and one historical FF3-1 AES-128 encryption against the [ACVP example, tg1/tc1](https://pages.nist.gov/ACVP/draft-celi-acvp-symmetric.html). The interactive comparison uses AES-256 for both modes. The two example checks do not constitute NIST validation.
+
 ## Standardization status
 
 | Date | Document | What it says |

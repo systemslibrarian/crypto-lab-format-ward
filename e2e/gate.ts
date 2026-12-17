@@ -151,7 +151,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // rows are computed for the default 4-digit domain, and the domain
   // calculator has already rendered its Rev. 1 refusal for 10^4.
   await expect(page.locator('#vector-status')).toHaveText(
-    'NIST smoke check passed (FF1 + FF3-1 vectors).',
+    'Vector smoke check passed: FF1 (AES-256) and historical FF3-1 (AES-128) each matched one published encryption example.',
   );
   await expect(page.locator('#feas-codebook')).toContainText('10,000 queries');
   await expect(page.locator('#feas-floor')).toContainText('NO');
