@@ -504,17 +504,6 @@ function countDiff(a: string, b: string): number {
   return diff;
 }
 
-function flipTweakBit(tweak: Uint8Array, bitIndex: number): Uint8Array {
-  if (tweak.length === 0) {
-    return new Uint8Array([0x01]);
-  }
-  const out = new Uint8Array(tweak);
-  const byteIndex = Math.floor(bitIndex / 8) % tweak.length;
-  const bitInByte = bitIndex % 8;
-  out[byteIndex] ^= 1 << bitInByte;
-  return out;
-}
-
 /** Group hex into byte pairs for readability, e.g. "3f9a" -> "3f 9a". */
 function groupHexBytes(hex: string): string {
   const padded = hex.length % 2 === 1 ? "0" + hex : hex;
@@ -891,7 +880,8 @@ function wireFailLab(): void {
         }
 
         const ct1 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak));
-        const tweak2 = flipTweakBit(tweak, 0);
+        const tweak2 = tweak.slice();
+        tweak2[0] ^= 0x01;
         const ct2 = fromDigitSymbols(await ff1Encrypt(key, 10, toDigitSymbols(plain), tweak2));
 
         if (!isCurrent()) return;
@@ -1440,7 +1430,7 @@ function template(): string {
 
       <section class="panel fail-lab" aria-labelledby="fail-heading">
         <h2 id="fail-heading">Failure Lab — Why FPE Still Leaks</h2>
-        <p class="callout">FPE preserves shape, not confidentiality of frequency. These three demos show <em>what</em> leaks, <em>how much</em> a tweak helps, and <em>when</em> the domain falls below the draft SP 800-38G Rev. 1 floor of radix<sup>minlen</sup> &ge; 1,000,000 that this lab refuses.</p>
+        <p class="callout">FPE preserves the input format. Reusing a key and tweak exposes repeated values. Here you can count those repeats, compare two encryptions with different tweaks, and check the domain against the proposed FF1 minimum of 1,000,000.</p>
 
         <div class="field">
           <label for="fail-key">Shared AES-256 Key (hex)</label>
@@ -1478,7 +1468,7 @@ function template(): string {
         <p class="status" id="fail-eq-status" role="status" aria-live="polite">Idle.</p>
 
         <h3 class="sub-h">2. One tweak bit and the output digits</h3>
-        <p class="callout">Compare two encryptions with the same plaintext and key and two tweaks that differ in one bit.
+        <p class="callout">Compare two encryptions with the same plaintext and key. The second tweak flips the low bit of the first byte shown in hexadecimal. For example, <code>123456</code> becomes <code>133456</code>.
         For two independently uniform decimal strings, the expected fraction of changed digits is
         <strong>90%</strong>. A single pair can differ from that reference. This example counts digits
         and does not test security.</p>
@@ -1486,12 +1476,12 @@ function template(): string {
           <label for="fail-av-plain">Plaintext (at least ${MIN_DECIMAL_LENGTH} digits)</label>
           <input id="fail-av-plain" type="text" inputmode="numeric" autocomplete="off" value="987654321098" />
         </div>
-        <button id="fail-av-run" type="button">Encrypt with T and T⊕1</button>
+        <button id="fail-av-run" type="button">Compare tweaks</button>
         <div class="results" aria-live="polite" aria-atomic="true">
           <p>Tweak A: <code><output id="fail-av-tweak1">-</output></code></p>
           <p>Ciphertext A: <span id="fail-av-ct1">-</span></p>
-          <p>Tweak B: <code><output id="fail-av-tweak2">-</output></code> <span class="hint">(bit 0 flipped)</span></p>
-          <p>Ciphertext B: <span id="fail-av-ct2">-</span> <span class="hint">(red = changed)</span></p>
+          <p>Tweak B: <code><output id="fail-av-tweak2">-</output></code> <span class="hint">(low bit of the first byte flipped)</span></p>
+          <p>Ciphertext B: <span id="fail-av-ct2">-</span> <span class="hint">(underlined digits changed)</span></p>
         </div>
         <p class="status" id="fail-av-status" role="status" aria-live="polite">Idle.</p>
 

@@ -61,6 +61,22 @@ test('tweak comparisons retire old evidence and distinguish measurement from exp
   await expect(status).toContainText(/hex/i);
 });
 
+test('the point of the one-bit change is explicit in the tweak byte sequence', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.getByLabel('Shared AES-256 Key (hex)').fill('00'.repeat(32));
+  await page.getByLabel('Shared FF1 tweak (hex)').fill('123456');
+  await page.getByRole('button', { name: 'Compare tweaks' }).press('Enter');
+  await expect(page.locator('#fail-av-tweak1')).toHaveText('123456');
+  await expect(page.locator('#fail-av-tweak2')).toHaveText('133456');
+  await expect(page.getByText('low bit of the first byte flipped', { exact: false })).toBeVisible();
+  await expect(page.getByText('underlined digits changed', { exact: false })).toBeVisible();
+  await expect(page.locator('#fail-av-ct2 .diff').first()).toHaveCSS('text-decoration-line', 'underline');
+  const { violations } = await new AxeBuilder({ page }).include('.results:has(#fail-av-ct2)')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('equality evidence follows the current input list', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
