@@ -11,12 +11,18 @@ test('checksum badges describe each value and retire when the input changes', as
   await run.click();
   await expect(output).toHaveText('3092148360819288');
   await expect(page.locator('#start-luhn-badge')).toHaveText('Plaintext fails Luhn; ciphertext passes Luhn');
+  await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
+  await expect(page.locator('#start-luhn-scope')).toContainText('a pass gives no evidence that a payment account exists');
+  await expect(page.locator('#start-shape-badge')).toHaveClass(/shape-ok/);
   await input.fill('abc');
   await expect(output).toHaveText('—');
   await run.click();
   await expect(page.locator('#start-status')).toContainText('Enter exactly 16 digits');
   await expect(output).toHaveText('—');
   await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
+  const scan = await new AxeBuilder({ page }).include('.start-here')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('custom alphabet counts emoji as symbols and the card panel rejects letters', async ({ page }) => {

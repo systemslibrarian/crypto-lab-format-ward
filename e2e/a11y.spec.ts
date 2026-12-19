@@ -133,7 +133,7 @@ const STATES: State[] = [
       await expect(page.locator('#start-shape-badge')).toHaveText(
         'same 16 digits, same alphabet',
       );
-      await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-(ok|bad)/);
+      await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
       await expect(page.locator('#start-luhn-badge')).toContainText(/Luhn/);
       await page.locator('#start-tweak-toggle').check();
       await expect(page.locator('#start-cipher-annot')).toContainText('tweak on');

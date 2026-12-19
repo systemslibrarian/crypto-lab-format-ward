@@ -220,9 +220,8 @@ function wireStartHere(): void {
         sameShape ? `same ${cipher.length} digits, same alphabet` : "shape changed"
       );
       const luhnOk = luhnValid(cipher);
-      setBadge(
+      setText(
         "start-luhn-badge",
-        luhnOk,
         `Plaintext ${luhnValid(raw) ? "passes" : "fails"} Luhn; ciphertext ${luhnOk ? "passes" : "fails"} Luhn`
       );
       setText(
@@ -1177,6 +1176,7 @@ function template(): string {
           <span id="start-shape-badge" class="shape-badge shape-idle">shape check pending</span>
           <span id="start-luhn-badge" class="shape-badge shape-idle">Luhn pending</span>
         </p>
+        <p class="hint" id="start-luhn-scope">Luhn checks a checksum. Either value can pass or fail, and a pass gives no evidence that a payment account exists.</p>
         <p class="status" id="start-status" role="status" aria-live="polite">Idle.</p>
         <details class="advanced-details">
           <summary>Advanced — keys, FF3-1, and tweak-hex fields</summary>
