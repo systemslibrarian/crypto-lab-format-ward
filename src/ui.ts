@@ -168,7 +168,8 @@ function setBadge(id: string, ok: boolean, label: string): void {
 
 function wireStartHere(): void {
   const button = document.getElementById("start-run") as HTMLButtonElement | null;
-  if (!button) return;
+  const input = document.getElementById("start-plain") as HTMLInputElement | null;
+  if (!button || !input) return;
   const setPending = (pending: boolean): void => {
     button.setAttribute("aria-busy", String(pending));
     button.setAttribute("aria-disabled", String(pending));
@@ -179,7 +180,7 @@ function wireStartHere(): void {
     for (const id of ["start-plain-out", "start-cipher-out", "start-plain-annot", "start-cipher-annot"]) {
       setText(id, "—");
     }
-    for (const [id, label] of [["start-shape-badge", "shape check pending"], ["start-luhn-badge", "Luhn pending"]] as const) {
+    for (const [id, label] of [["start-shape-badge", "Shape not checked"], ["start-luhn-badge", "Luhn not checked"]] as const) {
       const badge = document.getElementById(id);
       if (badge) {
         badge.classList.remove("shape-ok", "shape-bad");
@@ -191,13 +192,20 @@ function wireStartHere(): void {
   const run = async (): Promise<void> => {
     const current = ++revision;
     clearResult();
+    const raw = input.value.replace(/\s+/g, "");
+    if (!/^\d{16}$/.test(raw)) {
+      encryptionRequested = false;
+      setPending(false);
+      setText("start-status", "Enter exactly 16 digits (spaces are ignored).");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      return;
+    }
+    encryptionRequested = true;
+    input.removeAttribute("aria-invalid");
     setPending(true);
     setText("start-status", "Running…");
     try {
-      const raw = getInputValue("start-plain").replace(/\s+/g, "");
-      if (!/^\d{16}$/.test(raw)) {
-        throw new Error("Enter exactly 16 digits (spaces are ignored).");
-      }
       const useTweak = (document.getElementById("start-tweak-toggle") as HTMLInputElement | null)?.checked;
       const tweak = useTweak ? hexToBytes(START_TWEAK) : new Uint8Array();
 
@@ -230,21 +238,21 @@ function wireStartHere(): void {
           ? "Encrypted with the fixed example tweak. Toggle it off to rerun with the empty tweak."
           : "Same length, same character set — that is format preservation. Now toggle the tweak."
       );
-    } catch (error) {
+    } catch {
       if (current !== revision) return;
-      setText("start-status", (error as Error).message);
+      setText("start-status", "Encryption did not finish. No ciphertext was produced. Try Encrypt again.");
     } finally {
       if (current === revision) setPending(false);
     }
   };
   button.addEventListener("click", () => {
     if (button.getAttribute("aria-busy") === "true") return;
-    encryptionRequested = true;
     void run();
   });
-  document.getElementById("start-plain")?.addEventListener("input", () => {
+  input.addEventListener("input", () => {
     revision++;
     encryptionRequested = false;
+    input.removeAttribute("aria-invalid");
     clearResult();
     setPending(false);
     setText("start-status", "Input changed. Press Encrypt to check it.");
@@ -1146,7 +1154,7 @@ function template(): string {
         <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit input encrypts to a 16-digit output. Enter a fictional 16-digit value, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
         <div class="field">
           <label for="start-plain">A 16-digit number</label>
-          <input id="start-plain" type="text" inputmode="numeric" pattern="[0-9 ]{16,19}" autocomplete="off" value="4111 1111 1111 1111" />
+          <input id="start-plain" type="text" inputmode="numeric" aria-describedby="start-status" autocomplete="off" value="4111 1111 1111 1111" />
         </div>
         <div class="field toggle-field">
           <label class="toggle-label" for="start-tweak-toggle">
@@ -1173,8 +1181,8 @@ function template(): string {
           </div>
         </div>
         <p class="fpe-verdict" id="start-verdict">
-          <span id="start-shape-badge" class="shape-badge shape-idle">shape check pending</span>
-          <span id="start-luhn-badge" class="shape-badge shape-idle">Luhn pending</span>
+          <span id="start-shape-badge" class="shape-badge shape-idle">Shape not checked</span>
+          <span id="start-luhn-badge" class="shape-badge shape-idle">Luhn not checked</span>
         </p>
         <p class="hint" id="start-luhn-scope">Luhn checks a checksum. Either value can pass or fail, and a pass gives no evidence that a payment account exists.</p>
         <p class="status" id="start-status" role="status" aria-live="polite">Idle.</p>

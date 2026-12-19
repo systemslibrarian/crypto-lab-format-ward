@@ -8,7 +8,7 @@ test('checksum badges describe each value and retire when the input changes', as
   const run = page.locator('#start-run');
   const output = page.locator('#start-cipher-out');
   await input.fill('0000000000000008');
-  await run.click();
+  await run.press('Enter');
   await expect(output).toHaveText('3092148360819288');
   await expect(page.locator('#start-luhn-badge')).toHaveText('Plaintext fails Luhn; ciphertext passes Luhn');
   await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
@@ -16,13 +16,36 @@ test('checksum badges describe each value and retire when the input changes', as
   await expect(page.locator('#start-shape-badge')).toHaveClass(/shape-ok/);
   await input.fill('abc');
   await expect(output).toHaveText('—');
-  await run.click();
+  await run.press('Enter');
   await expect(page.locator('#start-status')).toContainText('Enter exactly 16 digits');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAccessibleDescription(/Enter exactly 16 digits/);
   await expect(output).toHaveText('—');
   await expect(page.locator('#start-luhn-badge')).toHaveClass(/shape-idle/);
+  await expect(page.locator('#start-luhn-badge')).toHaveText('Luhn not checked');
+  await expect(page.locator('#start-shape-badge')).toHaveText('Shape not checked');
+  await settle(page);
   const scan = await new AxeBuilder({ page }).include('.start-here')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
+
+  await input.fill('4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1');
+  await expect(input).not.toHaveAttribute('aria-invalid');
+  await page.evaluate(() => {
+    const importKey = crypto.subtle.importKey;
+    crypto.subtle.importKey = () => {
+      crypto.subtle.importKey = importKey;
+      return Promise.reject(new Error('Classroom encryption unavailable'));
+    };
+  });
+  await run.press('Enter');
+  await expect(page.locator('#start-status')).toContainText('No ciphertext was produced');
+  await expect(output).toHaveText('—');
+  await expect(run).toBeFocused();
+  await run.press('Enter');
+  await expect(page.locator('#start-plain-out')).toHaveText('4111111111111111');
+  await expect(output).toHaveText(/^\d{16}$/);
 });
 
 test('custom alphabet counts emoji as symbols and the card panel rejects letters', async ({ page }) => {
