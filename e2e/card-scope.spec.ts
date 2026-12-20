@@ -26,3 +26,35 @@ test('payment-card example keeps format, Luhn, and PCI DSS evidence separate', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('a failed card key generation reports the failure and keeps the previous result', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const key = page.locator('#cc-key');
+  const generate = page.getByRole('button', { name: 'Generate new AES-256 key for credit card panel' });
+  const generationStatus = page.locator('#cc-key-status');
+  const roundtrip = page.locator('#cc-roundtrip');
+  const previousKey = await key.inputValue();
+  await page.locator('#cc-run').press('Enter');
+  await expect(page.locator('#cc-status')).toHaveText('Done.');
+  const previousResult = await roundtrip.innerText();
+
+  await page.evaluate(() => {
+    Object.defineProperty(crypto, 'getRandomValues', {
+      configurable: true,
+      value() { throw new DOMException('Simulated random source failure', 'OperationError'); },
+    });
+  });
+  await generate.press('Enter');
+  await expect(generationStatus).toHaveAttribute('role', 'status');
+  await expect(generationStatus).toHaveText('Could not generate a key. The key field is unchanged.');
+  await expect(generate).toBeFocused();
+  await expect(key).toHaveValue(previousKey);
+  await expect(roundtrip).toHaveText(previousResult);
+
+  await page.evaluate(() => Reflect.deleteProperty(crypto, 'getRandomValues'));
+  await generate.press('Enter');
+  await expect(generationStatus).toBeEmpty();
+  await expect(key).not.toHaveValue(previousKey);
+  await expect(roundtrip).toHaveText('—');
+});

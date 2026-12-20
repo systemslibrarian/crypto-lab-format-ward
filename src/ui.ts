@@ -134,13 +134,26 @@ async function runVectorSmokeCheck(): Promise<void> {
 
 function wireKeyGenerators(): void {
   const pairs: Array<{ buttonId: string; inputId: string }> = [
-    { buttonId: "cc-key-gen", inputId: "cc-key" },
     { buttonId: "mask-key-gen", inputId: "mask-key" },
     { buttonId: "cmp-key-gen", inputId: "cmp-key" },
     { buttonId: "custom-key-gen", inputId: "custom-key" },
     { buttonId: "rounds-key-gen", inputId: "rounds-key" },
     { buttonId: "fail-key-gen", inputId: "fail-key" }
   ];
+
+  const cardKey = document.getElementById("cc-key");
+  cardKey?.addEventListener("input", () => setText("cc-key-status", ""));
+  document.getElementById("cc-key-gen")?.addEventListener("click", () => {
+    let key: string;
+    try {
+      key = generateRandomKeyHex(32);
+    } catch {
+      setText("cc-key-status", "Could not generate a key. The key field is unchanged.");
+      return;
+    }
+    setInputValue("cc-key", key);
+    cardKey?.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 
   for (const pair of pairs) {
     const btn = document.getElementById(pair.buttonId) as HTMLButtonElement | null;
@@ -1208,6 +1221,7 @@ function template(): string {
               <input id="cc-key" type="text" spellcheck="false" autocomplete="off" value="${key}" />
               <button id="cc-key-gen" type="button" aria-label="Generate new AES-256 key for credit card panel">Generate</button>
             </div>
+            <p class="status" id="cc-key-status" role="status"></p>
           </div>
           <div class="field">
             <label for="cc-ff1-tweak">FF1 tweak (hex)</label>
