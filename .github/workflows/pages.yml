@@ -1,16 +1,22 @@
-name: Publish reviewed Format Ward comparison status
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# Scope the focused checks to this push of the reviewed lesson.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,50 +25,140 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify reviewed parent and changed files
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "94295e17bdf5b2cd845546cb6a9090408eb35999"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/fw-student-reviewed-paths
-          printf '%s\n' .github/workflows/pages.yml e2e/a11y.spec.ts e2e/stale-results.spec.ts e2e/start-here.spec.ts src/ui.ts | diff - /tmp/fw-student-reviewed-paths
-          test "$(git rev-parse HEAD:e2e/a11y.spec.ts)" = "240e4c1f2059043f82dc3c9c46fc5548445d7bc5"
-          test "$(git rev-parse HEAD:e2e/stale-results.spec.ts)" = "c155a29a47e0dd9be6682a4b9ea67bfb3c10b933"
-          test "$(git rev-parse HEAD:e2e/start-here.spec.ts)" = "a77562097a014ce24e938a2ec36c57836c4bade3"
-          test "$(git rev-parse HEAD:src/ui.ts)" = "82009fd1295f4f376cd1588ca9d212d28624c706"
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
       - uses: actions/setup-node@v7
         with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm exec -- tsc --noEmit
-      - run: npm exec -- vitest run src/fpe.test.ts
+          node-version: 24
+      - run: npm ci
+      - name: Reviewed shared runner pin policy
+        run: |
+          node --test tests/runner-pin.node.mjs
+          node scripts/check-runner-pin.mjs
+      - run: npx tsc --noEmit
+      - name: Run the standard test suite
+        run: npm test --if-present
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Run the Python practice kit
+        run: |
+          python -m pip install -r python/requirements.txt
+          python -m unittest discover -s python/tests
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+      - name: Preserve student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: student-challenge-mutations-${{ github.sha }}
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: error
+          retention-days: 30
       - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - run: |
-          npm exec -- playwright test e2e/start-here.spec.ts e2e/stale-results.spec.ts e2e/card-scope.spec.ts --grep 'historical comparison identifies|comparison panel retires|PAN comparison retires|payment-card example' --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          printf '%s\n' '28d3a05fd7ab3a6f263f3cb28586a9c4b21850fe532a7d2a6a44aab013783618  dist/assets/index-BJe99oON.js' '92ab9878c34a67267eb4d621464cff254a2a54868481b112fcf7b05e6c12a215  dist/assets/index-BJe99oON.js.map' 'cb6d83c032d6e0cedc298cb0f2e20a289c49a26c05a1422344b161ddcc87d5e6  dist/assets/index-D4h6aWCb.css' 'c42d6ecafd1b1f7eaeeb763c602910edf14be734931c03ef54d87e21b674aa97  dist/assets/runtime-Chhqjz1q.js' 'b5ef7ca8f17d6551fa24d2bd6ee4171b54c0477f3ceb48d7f36404cb568e183d  dist/assets/runtime-Chhqjz1q.js.map' 'fb66a17aff9fb3c7bc053444e83d5826a628a3f55ae1427d785379266a159728  dist/format-ward-python-kit.zip' 'f984bfbc86a7b8c08df66058563f9cc46d73cb7b0dda49c92a30636448e8fa55  dist/index.html' '8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json' '22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs' 'e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm' 'f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs' '2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip' > /tmp/fw-student-reviewed.sha256
-          sha256sum --check /tmp/fw-student-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 12
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility gate (axe-core, WCAG A/AA)
+        run: npm run test:a11y
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@v5
         id: deployment
-        uses: actions/deploy-pages@v5
+
+  # Dependabot only. Runs after the gate above, so a bump can only merge itself
+  # if this lab's own tests, build and axe/e2e run went green on the PR.
+  # Majors are deliberately excluded -- the 2026-08-18 batch had to hold back 109
+  # bumps and they were overwhelmingly majors (@noble v2 dropped export subpaths,
+  # TypeScript 7, vitest 4), so those still want a human.
+  dependabot-auto-merge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write   # required by the deploy dispatch; without it gh workflow run 403s
+    steps:
+      # Execute the policy from the trusted base, never the proposed PR tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - name: Keep the shared classroom runner on its reviewed pin
+        id: runner_pin
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # Majors wait for a human. `needs:` above already required the whole gate
+      # to pass, and that gate judges whether a bump works far better than its
+      # version number does -- but a green gate is not consent to a breaking
+      # change, so a semver-major is left open for someone to look at. Minor and
+      # patch still merge themselves.
+      - name: Merge any bump whose gate went green
+        if: steps.meta.outputs.update-type != 'version-update:semver-major' && steps.runner_pin.outputs.unchanged == 'true'
+        # Retry: a sibling PR merging first moves main underneath us and GitHub
+        # rejects with "Base branch was modified". That is benign, so try again
+        # rather than failing the run over a race.
+        run: |
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; base branch may have moved - retrying"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::warning::gate passed but the merge did not land after 3 attempts;"
+            echo "::warning::leaving this PR open - Dependabot will rebase and retry."
+            exit 0
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo "::warning::deploy dispatch failed; run pages.yml by hand"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
