@@ -124,6 +124,23 @@ test('the historical comparison identifies the draft and scopes its evidence', a
   await expect(page.locator('#cmp-ff3-time')).toHaveText('-');
   await page.locator('#cmp-run').click();
   await expect(page.locator('#cmp-status')).toHaveText('Enter 6–56 decimal digits for this comparison.');
+  const plaintext = page.locator('#cmp-plain');
+  await expect(plaintext).toBeFocused();
+  await expect(plaintext).toHaveAttribute('aria-invalid', 'true');
+  await expect(plaintext).toHaveAccessibleDescription(/upper limit comes from historical FF3-1/);
+
+  const upperBoundary = '0123456789'.repeat(5) + '012345';
+  await plaintext.fill(upperBoundary);
+  await expect(plaintext).not.toHaveAttribute('aria-invalid');
+  await page.locator('#cmp-run').press('Enter');
+  await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{56}$/);
+  await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{56}$/);
+  await plaintext.fill(upperBoundary + '6');
+  await page.locator('#cmp-run').press('Enter');
+  await expect(plaintext).toBeFocused();
+  await expect(plaintext).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#cmp-ff1-out')).toHaveText('-');
+  await expect(page.locator('#cmp-ff3-out')).toHaveText('-');
   await settle(page);
   const { violations } = await new AxeBuilder({ page }).include('#mode-scope').include('[aria-labelledby="panel3-heading"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

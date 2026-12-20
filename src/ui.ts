@@ -415,6 +415,8 @@ function wirePanel2(): void {
 }
 
 function wirePanel3(): void {
+  const plaintext = document.querySelector<HTMLInputElement>("#cmp-plain")!;
+  plaintext.addEventListener("input", () => plaintext.removeAttribute("aria-invalid"));
   wireRevisionedRun({
     buttonId: "cmp-run",
     statusId: "cmp-status",
@@ -422,9 +424,12 @@ function wirePanel3(): void {
     inputIds: ["cmp-plain", "cmp-key", "cmp-ff1-tweak", "cmp-ff3-tweak"],
     run: async (isCurrent) => {
     try {
-      const plain = getInputValue("cmp-plain").trim();
+      const plain = plaintext.value.trim();
       if (!/^\d+$/.test(plain) || plain.length < MIN_DECIMAL_LENGTH || plain.length > MAX_FF3_1_DECIMAL_LENGTH) {
-        throw new Error(`Enter ${MIN_DECIMAL_LENGTH}–${MAX_FF3_1_DECIMAL_LENGTH} decimal digits for this comparison.`);
+        setText("cmp-status", `Enter ${MIN_DECIMAL_LENGTH}–${MAX_FF3_1_DECIMAL_LENGTH} decimal digits for this comparison.`);
+        plaintext.setAttribute("aria-invalid", "true");
+        plaintext.focus();
+        return;
       }
 
       const { ff1Key, ff3Key } = await parseKeyPair("cmp-key");
@@ -1289,7 +1294,8 @@ function template(): string {
           alternating schedule is the structure Beyne's linear cryptanalysis attacks.</p>
           <div class="field">
             <label for="cmp-plain">Plaintext (${MIN_DECIMAL_LENGTH}–${MAX_FF3_1_DECIMAL_LENGTH} digits)</label>
-            <input id="cmp-plain" type="text" inputmode="numeric" autocomplete="off" value="890121234567890000" />
+            <input id="cmp-plain" type="text" inputmode="numeric" autocomplete="off" value="890121234567890000" aria-describedby="cmp-plain-limits" />
+            <p id="cmp-plain-limits" class="hint">Six decimal digits give one million possible values. The 56-digit upper limit comes from historical FF3-1. Its 96-bit field for each half can hold every 28-digit decimal value. Some 29-digit values exceed it.</p>
           </div>
           <div class="field">
             <label for="cmp-key">AES-256 Key (hex)</label>
