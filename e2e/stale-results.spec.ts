@@ -58,7 +58,7 @@ test('the comparison panel retires both ciphertexts and both timings', async ({ 
 test('PAN comparison retires its ciphertexts and Luhn verdicts after edits', async ({ page }) => {
   await page.goto('./');
   await page.locator('#cc-run').click();
-  await expect(page.locator('#cc-status')).toHaveText('Done.');
+  await expect(page.locator('#cc-status')).toHaveText('Both decryptions match the input digits. Luhn checks are shown separately.');
   await page.locator('#cc-plain').fill('4111111111111112');
   for (const id of ['cc-ff1-out', 'cc-ff3-out', 'cc-ff1-luhn', 'cc-ff3-luhn', 'cc-roundtrip']) {
     await expect(page.locator('#' + id)).toHaveText('—');

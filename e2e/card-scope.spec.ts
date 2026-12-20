@@ -13,8 +13,12 @@ test('payment-card example keeps format, Luhn, and PCI DSS evidence separate', a
   await expect(field).toHaveAccessibleDescription(/invented values only.*PCI DSS/);
   await expect(panel.getByRole('link', { name: 'PCI SSC guidance' })).toHaveAttribute('href', 'https://www.pcisecuritystandards.org/faqs/1117/');
   await panel.getByRole('button', { name: 'Encrypt + Decrypt' }).click();
-  await expect(panel.locator('#cc-status')).toHaveText('Done.');
+  await expect(panel.locator('#cc-status')).toHaveText('Both decryptions match the input digits. Luhn checks are shown separately.');
   await expect(panel.locator('#cc-roundtrip')).toContainText(message);
+  const details = panel.getByRole('region', { name: 'Card format results' });
+  await expect(details.locator('[aria-live], [role="status"], output')).toHaveCount(0);
+  await expect(details).toContainText('FF1 ciphertext');
+  await expect(details).toContainText('FF3-1 ciphertext');
   for (const mode of ['ff1', 'ff3']) {
     const output = panel.locator('#cc-' + mode + '-out');
     await expect(output).toHaveText(/^\d{16}$/);
@@ -36,7 +40,7 @@ test('a failed card key generation reports the failure and keeps the previous re
   const roundtrip = page.locator('#cc-roundtrip');
   const previousKey = await key.inputValue();
   await page.locator('#cc-run').press('Enter');
-  await expect(page.locator('#cc-status')).toHaveText('Done.');
+  await expect(page.locator('#cc-status')).toHaveText('Both decryptions match the input digits. Luhn checks are shown separately.');
   const previousResult = await roundtrip.innerText();
 
   await page.evaluate(() => {

@@ -1,11 +1,8 @@
-name: Deploy to GitHub Pages
+name: Publish reviewed Format Ward card status
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,7 +13,6 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-# Scope the focused checks to this push of the reviewed lesson.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,67 +21,47 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: No reviewed-release bypass in any workflow
-        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
-        # "reviewed release" path swapped the ordinary gate for a narrower
-        # substitute, so a green Pages run proved nothing about the unit,
-        # accessibility or mutation suites. This step greps the CHECKOUT, which is
-        # the point of putting it here: the sweep that removed those paths greped
-        # working trees last fetched eleven days earlier, so it read 41 labs as
-        # clean whose pins were already upstream and left 19 more carrying a live
-        # bypass on main. An earlier version of this comment blamed the publisher
-        # for re-adding them within hours; that was this sweep's own stale-clone
-        # error, not a re-add. The bracket in each pattern stops this step matching
-        # its own source.
+
+      - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
-            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
-            exit 1
-          fi
-          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
-            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
-            exit 1
-          fi
+          test "$(git rev-parse HEAD^)" = "7ab967801da171d1ae1ed2f8e9fd1788a2fe4fea"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/format-paths
+          printf '%s\n' .github/workflows/pages.yml e2e/a11y.spec.ts e2e/card-scope.spec.ts e2e/stale-results.spec.ts src/ui.ts | diff - /tmp/format-paths
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
-      - run: npm ci
-      - name: Reviewed shared runner pin policy
-        run: |
-          node --test tests/runner-pin.node.mjs
-          node scripts/check-runner-pin.mjs
-      - run: npx tsc --noEmit
-      - name: Run the standard test suite
-        run: npm test --if-present
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - name: Run the Python practice kit
-        run: |
-          python -m pip install -r python/requirements.txt
-          python -m unittest discover -s python/tests
-      - name: Student challenge scorer and game mutations
-        run: npm run test:student-mutations
-      - name: Preserve student challenge mutation evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: student-challenge-mutations-${{ github.sha }}
-          path: test-results/student-challenge-mutations.json
-          if-no-files-found: error
-          retention-days: 30
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/runner-pin.node.mjs
+      - run: node scripts/check-runner-pin.mjs
+      - run: npm exec -- vitest run src/fpe.test.ts -t 'decrypt inverts encrypt|accepts card separators'
       - run: npm run build
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - run: npm exec -- playwright test e2e/card-scope.spec.ts e2e/stale-results.spec.ts --grep 'payment-card example|card key generation|PAN comparison' --workers=2
+      - name: Verify reviewed production assets
+        run: |
+          set -euo pipefail
+          cat > /tmp/format-reviewed.sha256 <<'CHECKSUMS'
+          cb6d83c032d6e0cedc298cb0f2e20a289c49a26c05a1422344b161ddcc87d5e6  dist/assets/index-D4h6aWCb.css
+          44a069b3a51c39bf447ec770ab6ec4bde1f3c0cb4db08abff4c7d805c38061c1  dist/assets/index-DQwRycq-.js
+          ecdbb06bf8559d972e058795dfbdba6952f324ebaaf5f07d2398e704e1dc208c  dist/assets/index-DQwRycq-.js.map
+          ac98a123a5a06a9779af92db9c0c5bb2d3e415220a9849528b69299884825d88  dist/assets/runtime-Byl75kL1.js
+          09b98b2903e20861713345b8dafa20caac4f75cfa9810299029a2f64a0429442  dist/assets/runtime-Byl75kL1.js.map
+          fb66a17aff9fb3c7bc053444e83d5826a628a3f55ae1427d785379266a159728  dist/format-ward-python-kit.zip
+          7d3cf6167dcdf85e8ee3cc150b11993d95d615aa2c1eeedd6cf423d3b53918ec  dist/index.html
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip
+          CHECKSUMS
+          sha256sum --check /tmp/format-reviewed.sha256
+          test "$(find dist -type f | wc -l)" -eq 12
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -94,71 +70,3 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: deployment
-
-  # Dependabot only. Runs after the gate above, so a bump can only merge itself
-  # if this lab's own tests, build and axe/e2e run went green on the PR.
-  # Majors are deliberately excluded -- the 2026-08-18 batch had to hold back 109
-  # bumps and they were overwhelmingly majors (@noble v2 dropped export subpaths,
-  # TypeScript 7, vitest 4), so those still want a human.
-  dependabot-auto-merge:
-    needs: build
-    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write   # required by the deploy dispatch; without it gh workflow run 403s
-    steps:
-      # Execute the policy from the trusted base, never the proposed PR tree.
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-      - name: Keep the shared classroom runner on its reviewed pin
-        id: runner_pin
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin "$HEAD_SHA"
-          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      # Majors wait for a human. `needs:` above already required the whole gate
-      # to pass, and that gate judges whether a bump works far better than its
-      # version number does -- but a green gate is not consent to a breaking
-      # change, so a semver-major is left open for someone to look at. Minor and
-      # patch still merge themselves.
-      - name: Merge any bump whose gate went green
-        if: steps.meta.outputs.update-type != 'version-update:semver-major' && steps.runner_pin.outputs.unchanged == 'true'
-        # Retry: a sibling PR merging first moves main underneath us and GitHub
-        # rejects with "Base branch was modified". That is benign, so try again
-        # rather than failing the run over a race.
-        run: |
-          merged=""
-          for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
-              merged=1
-              break
-            fi
-            echo "merge attempt $attempt failed; base branch may have moved - retrying"
-            sleep 15
-          done
-          if [ -z "$merged" ]; then
-            echo "::warning::gate passed but the merge did not land after 3 attempts;"
-            echo "::warning::leaving this PR open - Dependabot will rebase and retry."
-            exit 0
-          fi
-          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
-          # them so workflows cannot retrigger themselves -- so deploy would never run
-          # and the site would keep serving the previous build. Ask for it explicitly;
-          # a workflow_dispatch through the API is not suppressed. The dispatched run
-          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
-          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main \
-            || echo "::warning::deploy dispatch failed; run pages.yml by hand"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

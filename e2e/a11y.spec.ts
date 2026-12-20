@@ -162,7 +162,7 @@ const STATES: State[] = [
     label: 'use-case panels / all four computed',
     drive: async (page) => {
       await page.locator('#cc-run').click();
-      await expect(page.locator('#cc-status')).toHaveText('Done.');
+      await expect(page.locator('#cc-status')).toHaveText('Both decryptions match the input digits. Luhn checks are shown separately.');
       await expect(page.locator('#cc-ff1-out')).toHaveText(/^\d{16}$/);
       await expect(page.locator('#cc-ff1-luhn')).toHaveText(/Luhn (valid|invalid)/);
       await expect(page.locator('#cc-roundtrip')).toContainText('4111111111111111');

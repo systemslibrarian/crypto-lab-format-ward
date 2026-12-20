@@ -309,7 +309,9 @@ function wirePanel1(): void {
         setText("cc-ff1-luhn", luhnValid(ff1Cipher) ? "Luhn valid" : "Luhn invalid");
         setText("cc-ff3-luhn", luhnValid(ff31Cipher) ? "Luhn valid" : "Luhn invalid");
         setText("cc-roundtrip", `FF1\u2009\u2192\u2009${ff1Back} | FF3-1\u2009\u2192\u2009${ff31Back}`);
-        setText("cc-status", "Done.");
+        setText("cc-status", ff1Back === input && ff31Back === input
+          ? "Both decryptions match the input digits. Luhn checks are shown separately."
+          : "At least one round trip did not match the input. Check the results.");
       } catch (error) {
         if (!isCurrent()) return;
         setText("cc-status", (error as Error).message);
@@ -1237,10 +1239,10 @@ function template(): string {
             <input id="cc-ff3-tweak" type="text" spellcheck="false" autocomplete="off" value="${DEFAULT_FF3_1_TWEAK}" />
           </div>
           <button id="cc-run" type="button">Encrypt + Decrypt</button>
-          <div class="results" aria-live="polite" aria-atomic="true">
-            <p>FF1 ciphertext: <strong><output id="cc-ff1-out">-</output></strong> (<span id="cc-ff1-luhn">-</span>)</p>
-            <p>FF3-1 ciphertext: <strong><output id="cc-ff3-out">-</output></strong> (<span id="cc-ff3-luhn">-</span>)</p>
-            <p>Round-trip: <output id="cc-roundtrip">-</output></p>
+          <div class="results" role="region" aria-label="Card format results">
+            <p>FF1 ciphertext: <strong><span id="cc-ff1-out">-</span></strong> (<span id="cc-ff1-luhn">-</span>)</p>
+            <p>FF3-1 ciphertext: <strong><span id="cc-ff3-out">-</span></strong> (<span id="cc-ff3-luhn">-</span>)</p>
+            <p>Round-trip: <span id="cc-roundtrip">-</span></p>
           </div>
           <p class="status" id="cc-status" role="status" aria-live="polite">Idle.</p>
         </article>
