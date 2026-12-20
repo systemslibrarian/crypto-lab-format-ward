@@ -58,7 +58,7 @@ jobs:
       - run: npx tsc --noEmit
       - name: Run the standard test suite
         run: npm test --if-present
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Run the Python practice kit
