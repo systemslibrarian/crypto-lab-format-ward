@@ -174,7 +174,7 @@ const STATES: State[] = [
       await expect(page.locator('#mask-back')).toHaveText('123-45-6789');
 
       await page.locator('#cmp-run').click();
-      await expect(page.locator('#cmp-status')).toHaveText('Done.');
+      await expect(page.locator('#cmp-status')).toHaveText('Both ciphertexts match the input format of 18 decimal digits.');
       await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{18}$/);
       await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{18}$/);
       await expect(page.locator('#cmp-ff1-time')).toContainText('ms');

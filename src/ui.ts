@@ -448,11 +448,19 @@ function wirePanel3(): void {
       const ff31Ms = performance.now() - ff31Start;
 
       if (!isCurrent()) return;
-      setText("cmp-ff1-out", fromDigitSymbols(ff1Cipher));
-      setText("cmp-ff3-out", fromDigitSymbols(ff31Cipher));
+      const ff1Output = fromDigitSymbols(ff1Cipher);
+      const ff3Output = fromDigitSymbols(ff31Cipher);
+      const matchesInputFormat = [ff1Output, ff3Output].every(
+        output => output.length === plain.length && /^\d+$/.test(output)
+      );
+      setText("cmp-ff1-out", ff1Output);
+      setText("cmp-ff3-out", ff3Output);
       setText("cmp-ff1-time", `${ff1Ms.toFixed(2)} ms`);
       setText("cmp-ff3-time", `${ff31Ms.toFixed(2)} ms`);
-      setText("cmp-status", "Done.");
+      setText("cmp-status", matchesInputFormat
+        ? `Both ciphertexts match the input format of ${plain.length} decimal digits.`
+        : "At least one ciphertext differs from the input’s digit count or alphabet."
+      );
     } catch (error) {
       if (!isCurrent()) return;
       setText("cmp-status", (error as Error).message);
@@ -1315,9 +1323,9 @@ function template(): string {
             <input id="cmp-ff3-tweak" type="text" spellcheck="false" autocomplete="off" value="${DEFAULT_FF3_1_TWEAK}" />
           </div>
           <button id="cmp-run" type="button">Run Comparison</button>
-          <div class="results" aria-live="polite" aria-atomic="true">
-            <p>FF1 output: <strong><output id="cmp-ff1-out">-</output></strong> <span class="timing" id="cmp-ff1-time">-</span></p>
-            <p>FF3-1 output: <strong><output id="cmp-ff3-out">-</output></strong> <span class="timing" id="cmp-ff3-time">-</span></p>
+          <div class="results" role="region" aria-label="Format comparison results">
+            <p>FF1 output: <strong><span id="cmp-ff1-out">-</span></strong> <span class="timing" id="cmp-ff1-time">-</span></p>
+            <p>FF3-1 output: <strong><span id="cmp-ff3-out">-</span></strong> <span class="timing" id="cmp-ff3-time">-</span></p>
           </div>
           <p id="cmp-timing-scope">Each time is one encryption in this browser with the current inputs. Device, browser and run conditions affect it. A speed comparison requires repeated measurements under controlled conditions.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Security comparison table">

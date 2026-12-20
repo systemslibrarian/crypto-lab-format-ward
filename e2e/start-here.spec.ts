@@ -135,6 +135,9 @@ test('the historical comparison identifies the draft and scopes its evidence', a
   await page.locator('#cmp-run').press('Enter');
   await expect(page.locator('#cmp-ff1-out')).toHaveText(/^\d{56}$/);
   await expect(page.locator('#cmp-ff3-out')).toHaveText(/^\d{56}$/);
+  const result = comparison.getByRole('region', { name: 'Format comparison results' });
+  await expect(page.locator('#cmp-status')).toHaveText('Both ciphertexts match the input format of 56 decimal digits.');
+  await expect(result.locator('[aria-live], [role="status"], output')).toHaveCount(0);
   await plaintext.fill(upperBoundary + '6');
   await page.locator('#cmp-run').press('Enter');
   await expect(plaintext).toBeFocused();

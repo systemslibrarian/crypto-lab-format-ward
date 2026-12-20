@@ -45,14 +45,14 @@ test('the custom-alphabet panel retires its result and symbol count', async ({ p
 test('the comparison panel retires both ciphertexts and both timings', async ({ page }) => {
   await page.goto('./');
   await page.click('#cmp-run');
-  await expect(page.locator('#cmp-status')).toContainText('Done.');
+  await expect(page.locator('#cmp-status')).toHaveText('Both ciphertexts match the input format of 18 decimal digits.');
   expect(await page.locator('#cmp-ff1-out').textContent()).not.toBe(PLACEHOLDER);
 
   await page.fill('#cmp-plain', '24681357');
   for (const id of ['#cmp-ff1-out', '#cmp-ff3-out', '#cmp-ff1-time', '#cmp-ff3-time']) {
     await expect(page.locator(id)).toHaveText(PLACEHOLDER);
   }
-  await expect(page.locator('#cmp-status')).not.toContainText('Done.');
+  await expect(page.locator('#cmp-status')).not.toContainText('Both ciphertexts match');
 });
 
 test('PAN comparison retires its ciphertexts and Luhn verdicts after edits', async ({ page }) => {
