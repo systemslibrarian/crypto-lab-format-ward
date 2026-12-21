@@ -168,7 +168,7 @@ const STATES: State[] = [
       await expect(page.locator('#cc-roundtrip')).toContainText('4111111111111111');
 
       await page.locator('#mask-run').click();
-      await expect(page.locator('#mask-status')).toHaveText('Done.');
+      await expect(page.locator('#mask-status')).toHaveText('Decryption restored the input digits and separators.');
       await expect(page.locator('#mask-mask')).toHaveText('EEE-EE-EEEE');
       await expect(page.locator('#mask-out')).toHaveText(/^\d{3}-\d{2}-\d{4}$/);
       await expect(page.locator('#mask-back')).toHaveText('123-45-6789');

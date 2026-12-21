@@ -386,32 +386,47 @@ function wireRevisionedRun(opts: {
 }
 
 function wirePanel2(): void {
+  const valueField = document.querySelector<HTMLInputElement>("#mask-plain")!;
   wireRevisionedRun({
     buttonId: "mask-run",
     statusId: "mask-status",
     outputIds: ["mask-mask", "mask-out", "mask-back"],
     inputIds: ["mask-plain", "mask-format", "mask-key", "mask-tweak"],
+    clearDerived: () => {
+      valueField.removeAttribute("aria-invalid");
+      valueField.removeAttribute("aria-describedby");
+    },
     run: async (isCurrent) => {
-    try {
       const format = (document.getElementById("mask-format") as HTMLSelectElement).value as MaskedFormat;
-      const parsed = parseMaskedFormat(getInputValue("mask-plain"), format);
-      const key = await parseAes256Key("mask-key");
-      const tweak = parseOptionalHexTweak(getInputValue("mask-tweak"));
-      const encryptedDigits = await ff1Encrypt(key, 10, toDigitSymbols(parsed.digits), tweak);
-      const cipher = mergeMaskedDigits(parsed.normalized, parsed.digitIndexes, fromDigitSymbols(encryptedDigits));
+      let parsed: ReturnType<typeof parseMaskedFormat>;
+      try {
+        parsed = parseMaskedFormat(valueField.value, format);
+      } catch (error) {
+        setText("mask-status", (error as Error).message);
+        valueField.setAttribute("aria-invalid", "true");
+        valueField.setAttribute("aria-describedby", "mask-status");
+        valueField.focus();
+        return;
+      }
+      try {
+        const key = await parseAes256Key("mask-key");
+        const tweak = parseOptionalHexTweak(getInputValue("mask-tweak"));
+        const encryptedDigits = await ff1Encrypt(key, 10, toDigitSymbols(parsed.digits), tweak);
+        const cipher = mergeMaskedDigits(parsed.normalized, parsed.digitIndexes, fromDigitSymbols(encryptedDigits));
+        const decryptedDigits = await ff1Decrypt(key, 10, encryptedDigits, tweak);
+        const restored = mergeMaskedDigits(parsed.normalized, parsed.digitIndexes, fromDigitSymbols(decryptedDigits));
 
-      const decryptedDigits = await ff1Decrypt(key, 10, encryptedDigits, tweak);
-      const restored = mergeMaskedDigits(parsed.normalized, parsed.digitIndexes, fromDigitSymbols(decryptedDigits));
-
-      if (!isCurrent()) return;
-      setText("mask-mask", parsed.mask);
-      setText("mask-out", cipher);
-      setText("mask-back", restored);
-      setText("mask-status", "Done.");
-    } catch (error) {
-      if (!isCurrent()) return;
-      setText("mask-status", (error as Error).message);
-    }
+        if (!isCurrent()) return;
+        setText("mask-mask", parsed.mask);
+        setText("mask-out", cipher);
+        setText("mask-back", restored);
+        setText("mask-status", restored === parsed.normalized
+          ? "Decryption restored the input digits and separators."
+          : "Decryption did not restore the input digits and separators.");
+      } catch (error) {
+        if (!isCurrent()) return;
+        setText("mask-status", (error as Error).message);
+      }
     }
   });
 }
@@ -1287,10 +1302,10 @@ function template(): string {
             <input id="mask-tweak" type="text" spellcheck="false" autocomplete="off" value="${DEFAULT_FF1_TWEAK}" />
           </div>
           <button id="mask-run" type="button">Encrypt + Decrypt</button>
-          <div class="results" aria-live="polite" aria-atomic="true">
-            <p>Format mask: <strong><output id="mask-mask">-</output></strong> <span class="hint">(E&nbsp;=&nbsp;encrypted digit)</span></p>
-            <p>Ciphertext: <strong><output id="mask-out">-</output></strong></p>
-            <p>Decrypted: <strong><output id="mask-back">-</output></strong></p>
+          <div class="results" role="region" aria-label="Masked format results">
+            <p>Format mask: <strong><span id="mask-mask">-</span></strong> <span class="hint">(E&nbsp;=&nbsp;encrypted digit)</span></p>
+            <p>Ciphertext: <strong><span id="mask-out">-</span></strong></p>
+            <p>Decrypted: <strong><span id="mask-back">-</span></strong></p>
           </div>
           <p class="status" id="mask-status" role="status" aria-live="polite">Idle.</p>
         </article>

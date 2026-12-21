@@ -16,7 +16,7 @@ test('the masked panel retires its result when the input changes', async ({ page
   await page.goto('./');
   // The panel ships the SSN format with a synthetic 123-45-6789 example.
   await page.click('#mask-run');
-  await expect(page.locator('#mask-status')).toContainText('Done.');
+  await expect(page.locator('#mask-status')).toHaveText('Decryption restored the input digits and separators.');
   const first = await page.locator('#mask-out').textContent();
   expect(first).not.toBe(PLACEHOLDER);
 
@@ -24,7 +24,7 @@ test('the masked panel retires its result when the input changes', async ({ page
   await expect(page.locator('#mask-out')).toHaveText(PLACEHOLDER);
   await expect(page.locator('#mask-back')).toHaveText(PLACEHOLDER);
   await expect(page.locator('#mask-mask')).toHaveText(PLACEHOLDER);
-  await expect(page.locator('#mask-status')).not.toContainText('Done.');
+  await expect(page.locator('#mask-status')).toContainText('Input changed.');
 });
 
 test('the custom-alphabet panel retires its result and symbol count', async ({ page }) => {
