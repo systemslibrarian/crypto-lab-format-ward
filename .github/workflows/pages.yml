@@ -22,11 +22,11 @@ jobs:
       - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "c1d970af72cef56948010b8bf077d16d291d13a3"
+          test "$(git rev-parse HEAD^)" = "8029a8526d0507ba781d9f987ea323f4eb7cc416"
           git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/fw-student-reviewed-paths
-          printf '%s\n' .github/workflows/pages.yml e2e/a11y.spec.ts e2e/masked-format-feedback.spec.ts e2e/stale-results.spec.ts src/ui.ts | diff - /tmp/fw-student-reviewed-paths
+          printf '%s\n' .github/workflows/pages.yml e2e/masked-format-feedback.spec.ts | diff - /tmp/fw-student-reviewed-paths
           test "$(git rev-parse HEAD:e2e/a11y.spec.ts)" = "cb626ff098fb8c7a4fcf93c68836d59a1cb89c7c"
-          test "$(git rev-parse HEAD:e2e/masked-format-feedback.spec.ts)" = "89c72ee906e5f103dae479586a0d9cacab715d3f"
+          test "$(git rev-parse HEAD:e2e/masked-format-feedback.spec.ts)" = "a12b1645d4fe3c074e2c7a40328a00365cf7c575"
           test "$(git rev-parse HEAD:e2e/stale-results.spec.ts)" = "f5daec6cc69b25c8cc9a79d8cc0f968b98f417e4"
           test "$(git rev-parse HEAD:src/ui.ts)" = "bbaba2047730ade5783bedcb8661124d925ee62b"
       - uses: actions/setup-node@v7

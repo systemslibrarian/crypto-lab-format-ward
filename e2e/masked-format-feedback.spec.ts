@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('masked format explains invalid values and announces the current round trip', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const panel = page.getByRole('article', { name: /SSN \/ Phone \/ Postal Code/ });
   const format = panel.getByLabel('Format', { exact: true });
