@@ -485,35 +485,48 @@ function wirePanel3(): void {
 }
 
 function wirePanel4(): void {
+  const alphabetField = document.querySelector<HTMLInputElement>("#custom-alphabet")!;
   wireRevisionedRun({
     buttonId: "custom-run",
     statusId: "custom-status",
     outputIds: ["custom-out", "custom-back", "custom-len", "custom-cipher-len", "custom-back-len"],
     inputIds: ["custom-alphabet", "custom-plain", "custom-key", "custom-tweak"],
+    clearDerived: () => {
+      alphabetField.removeAttribute("aria-invalid");
+      alphabetField.removeAttribute("aria-describedby");
+    },
     run: async (isCurrent) => {
-    try {
-      const alphabet = getInputValue("custom-alphabet");
-      const radix = validateCustomAlphabet(alphabet);
+      const alphabet = alphabetField.value;
+      let radix: number;
+      try {
+        radix = validateCustomAlphabet(alphabet);
+      } catch (error) {
+        setText("custom-status", (error as Error).message);
+        alphabetField.setAttribute("aria-invalid", "true");
+        alphabetField.setAttribute("aria-describedby", "custom-status");
+        alphabetField.focus();
+        return;
+      }
+      try {
+        const plain = getInputValue("custom-plain");
+        const key = await parseAes256Key("custom-key");
+        const tweak = parseOptionalHexTweak(getInputValue("custom-tweak"));
 
-      const plain = getInputValue("custom-plain");
-      const key = await parseAes256Key("custom-key");
-      const tweak = parseOptionalHexTweak(getInputValue("custom-tweak"));
+        const symbols = stringToSymbols(plain, alphabet);
+        const cipher = await ff1Encrypt(key, radix, symbols, tweak);
+        const back = await ff1Decrypt(key, radix, cipher, tweak);
 
-      const symbols = stringToSymbols(plain, alphabet);
-      const cipher = await ff1Encrypt(key, radix, symbols, tweak);
-      const back = await ff1Decrypt(key, radix, cipher, tweak);
-
-      if (!isCurrent()) return;
-      setText("custom-out", symbolsToString(cipher, alphabet));
-      setText("custom-back", symbolsToString(back, alphabet));
-      setText("custom-len", String(symbols.length));
-      setText("custom-cipher-len", String(cipher.length));
-      setText("custom-back-len", String(back.length));
-      setText("custom-status", "Done.");
-    } catch (error) {
-      if (!isCurrent()) return;
-      setText("custom-status", (error as Error).message);
-    }
+        if (!isCurrent()) return;
+        setText("custom-out", symbolsToString(cipher, alphabet));
+        setText("custom-back", symbolsToString(back, alphabet));
+        setText("custom-len", String(symbols.length));
+        setText("custom-cipher-len", String(cipher.length));
+        setText("custom-back-len", String(back.length));
+        setText("custom-status", "Done.");
+      } catch (error) {
+        if (!isCurrent()) return;
+        setText("custom-status", (error as Error).message);
+      }
     }
   });
 }
