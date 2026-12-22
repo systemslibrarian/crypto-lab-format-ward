@@ -433,12 +433,17 @@ function wirePanel2(): void {
 
 function wirePanel3(): void {
   const plaintext = document.querySelector<HTMLInputElement>("#cmp-plain")!;
+  const ff3TweakField = document.querySelector<HTMLInputElement>("#cmp-ff3-tweak")!;
   plaintext.addEventListener("input", () => plaintext.removeAttribute("aria-invalid"));
   wireRevisionedRun({
     buttonId: "cmp-run",
     statusId: "cmp-status",
     outputIds: ["cmp-ff1-out", "cmp-ff3-out", "cmp-ff1-time", "cmp-ff3-time"],
     inputIds: ["cmp-plain", "cmp-key", "cmp-ff1-tweak", "cmp-ff3-tweak"],
+    clearDerived: () => {
+      ff3TweakField.removeAttribute("aria-invalid");
+      ff3TweakField.removeAttribute("aria-describedby");
+    },
     run: async (isCurrent) => {
     try {
       const plain = plaintext.value.trim();
@@ -449,9 +454,19 @@ function wirePanel3(): void {
         return;
       }
 
+      let ff31Tweak: Uint8Array;
+      try {
+        ff31Tweak = parseFF3_1Tweak(ff3TweakField.value);
+      } catch {
+        setText("cmp-status", "FF3-1 tweak must be exactly 14 hex chars (56 bits).");
+        ff3TweakField.setAttribute("aria-invalid", "true");
+        ff3TweakField.setAttribute("aria-describedby", "cmp-status");
+        ff3TweakField.focus();
+        return;
+      }
+
       const { ff1Key, ff3Key } = await parseKeyPair("cmp-key");
       const ff1Tweak = parseOptionalHexTweak(getInputValue("cmp-ff1-tweak"));
-      const ff31Tweak = parseFF3_1Tweak(getInputValue("cmp-ff3-tweak"));
       const pt = toDigitSymbols(plain);
 
       const ff1Start = performance.now();
