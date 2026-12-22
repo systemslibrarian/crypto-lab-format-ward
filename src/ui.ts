@@ -361,9 +361,10 @@ function wireRevisionedRun(opts: {
    */
   placeholder?: string;
   clearDerived?: () => void;
+  editStatus?: () => string | undefined;
   run: (isCurrent: () => boolean) => Promise<void>;
 }): void {
-  const { buttonId, statusId, outputIds, inputIds, placeholder = "-", clearDerived, run } = opts;
+  const { buttonId, statusId, outputIds, inputIds, placeholder = "-", clearDerived, editStatus, run } = opts;
   const button = document.querySelector<HTMLButtonElement>(`#${buttonId}`);
   if (!button) return;
   let revision = 0;
@@ -397,7 +398,7 @@ function wireRevisionedRun(opts: {
       revision += 1;
       clearOutputs();
       setPending(false);
-      setText(statusId, "Input changed. Run again to refresh these values.");
+      setText(statusId, editStatus?.() ?? "Input changed. Run again to refresh these values.");
     });
   }
 }
@@ -518,20 +519,30 @@ function wirePanel3(): void {
 
 function wirePanel4(): void {
   const alphabetField = document.querySelector<HTMLInputElement>("#custom-alphabet")!;
+  const clearAlphabetError = (): void => {
+    alphabetField.removeAttribute("aria-invalid");
+    alphabetField.removeAttribute("aria-describedby");
+  };
   wireRevisionedRun({
     buttonId: "custom-run",
     statusId: "custom-status",
     outputIds: ["custom-out", "custom-back", "custom-len", "custom-cipher-len", "custom-back-len"],
     inputIds: ["custom-alphabet", "custom-plain", "custom-key", "custom-tweak"],
-    clearDerived: () => {
-      alphabetField.removeAttribute("aria-invalid");
-      alphabetField.removeAttribute("aria-describedby");
+    editStatus: () => {
+      if (alphabetField.getAttribute("aria-invalid") !== "true") return;
+      try {
+        validateCustomAlphabet(alphabetField.value);
+        clearAlphabetError();
+      } catch (error) {
+        return (error as Error).message;
+      }
     },
     run: async (isCurrent) => {
       const alphabet = alphabetField.value;
       let radix: number;
       try {
         radix = validateCustomAlphabet(alphabet);
+        clearAlphabetError();
       } catch (error) {
         setText("custom-status", (error as Error).message);
         alphabetField.setAttribute("aria-invalid", "true");
