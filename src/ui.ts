@@ -276,6 +276,17 @@ function wireStartHere(): void {
 }
 
 function wirePanel1(): void {
+  const plaintext = document.querySelector<HTMLInputElement>("#cc-plain")!;
+  const formatError = document.querySelector<HTMLElement>("#cc-plain-error")!;
+  const clearFormatError = (): void => {
+    formatError.hidden = true;
+    plaintext.removeAttribute("aria-invalid");
+    plaintext.setAttribute("aria-describedby", "cc-scope");
+  };
+  plaintext.addEventListener("input", () => {
+    if (!formatError.hidden && isCreditCardCandidate(plaintext.value)) clearFormatError();
+  });
+
   wireRevisionedRun({
     buttonId: "cc-run",
     statusId: "cc-status",
@@ -283,11 +294,17 @@ function wirePanel1(): void {
     placeholder: "—",
     inputIds: ["cc-plain", "cc-key", "cc-ff1-tweak", "cc-ff3-tweak"],
     run: async (isCurrent) => {
+      if (!isCreditCardCandidate(plaintext.value)) {
+        formatError.hidden = false;
+        plaintext.setAttribute("aria-invalid", "true");
+        plaintext.setAttribute("aria-describedby", "cc-scope cc-plain-error");
+        setText("cc-status", "Check the 16-digit classroom value before trying again.");
+        plaintext.focus();
+        return;
+      }
+      clearFormatError();
       try {
-        const input = stripCardSeparators(getInputValue("cc-plain"));
-        if (!isCreditCardCandidate(input)) {
-          throw new Error("Enter 16 digits. Spaces and hyphens are allowed between groups.");
-        }
+        const input = stripCardSeparators(plaintext.value);
 
         const { ff1Key, ff3Key } = await parseKeyPair("cc-key");
         const ff1Tweak = parseOptionalHexTweak(getInputValue("cc-ff1-tweak"));
@@ -1272,6 +1289,7 @@ function template(): string {
           <div class="field">
             <label for="cc-plain">16-digit classroom value</label>
             <input id="cc-plain" type="text" inputmode="numeric" autocomplete="off" aria-describedby="cc-scope" value="4111111111111111" />
+            <p id="cc-plain-error" class="hint" hidden>Enter 16 digits. Spaces and hyphens are allowed between groups.</p>
           </div>
           <div class="field">
             <label for="cc-key">AES-256 Key (hex)</label>
