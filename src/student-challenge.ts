@@ -2,6 +2,7 @@ import { mountStudentWorkspace, type StudentExercise } from "crypto-lab-hidden-b
 import "crypto-lab-hidden-bit/experiments/style.css";
 import { createMrChallenge, type MrConstruction } from "./challenge/mr-challenge.ts";
 import { withReading } from './reading.ts';
+import { addNativeKitNotice } from './native-kit-notice.ts';
 
 /** Left-Half Recovery in the xor group (the 8-bit warm-up). */
 export const LHR_XOR_ATTACK = `async function attack(oracle) {
@@ -245,5 +246,6 @@ export function mountMrChallenge(): void {
     maxTrials: 500,
     pythonKit: { href: 'format-ward-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: "format-ward-message-recovery-experiment.json",
+    onMount: addNativeKitNotice,
   });
 }

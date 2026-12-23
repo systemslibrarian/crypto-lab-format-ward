@@ -4,6 +4,9 @@ This kit mirrors the browser's four chosen-tweak message-recovery games. It
 requires Python 3.11+ and the maintained `cryptography` package; AES is not
 reimplemented.
 
+Run only your own or trusted Python files. The native kit runs them with your local account’s
+permissions, including access to files and the network available to that account.
+
 ```bash
 python -m pip install -r requirements.txt
 python run_game.py starters/recover.py --construction ff3-1 --trials 50
