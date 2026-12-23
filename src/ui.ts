@@ -1042,11 +1042,26 @@ function wireFailLab(): void {
   updateDomain();
 }
 
+/** The exhibit strip under the hero: every exhibit in page order, Challenge last. The last three
+ * sections are mounted after the template, by reidentification-ui.ts, swap-or-not-panel.ts and
+ * main.ts. */
+const EXHIBITS: readonly { id: string; title: string }[] = [
+  { id: "mode-scope", title: "Scope" },
+  { id: "codebook-attack", title: "Codebook recovery" },
+  { id: "start-here", title: "Start here" },
+  { id: "use-case-panels", title: "Use-case panels" },
+  { id: "feistel-walkthrough", title: "Inside FF1" },
+  { id: "failure-lab", title: "Failure Lab" },
+  { id: "shape-leakage", title: "Format re-identification" },
+  { id: "swap-or-not-contrast", title: "Swap-or-not contrast" },
+  { id: "challenge", title: "Challenge" },
+];
+
 function template(): string {
   const key = generateRandomKeyHex(32);
   return `
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <main id="main-content" class="shell" tabindex="-1">
+    <main id="main-content" tabindex="-1">
       <div class="hero">
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode"></button>
         <header class="cl-hero">
@@ -1068,6 +1083,12 @@ function template(): string {
           <span class="chip" role="listitem">Feistel Network</span>
         </div>
       </div>
+
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+${EXHIBITS.map((exhibit, index) => `          <li><a class="exhibit-strip-item" href="#${exhibit.id}"><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span> ${exhibit.title}</a></li>`).join("\n")}
+        </ol>
+      </nav>
 
       <section class="scope" id="mode-scope" aria-labelledby="scope-heading">
         <h2 id="scope-heading">Scope — FF3-1 never reached a final standard, and that is the lesson</h2>
@@ -1168,7 +1189,7 @@ function template(): string {
         </ul>
       </section>
 
-      <section class="panel attack-lab" aria-labelledby="attack-heading">
+      <section class="panel attack-lab" id="codebook-attack" aria-labelledby="attack-heading">
         <h2 id="attack-heading">Live: break FF3-1 by codebook recovery</h2>
         <p class="callout">
           This demonstration assumes a toy service that encrypts every requested value in a tiny domain with the same key and tweak. It illustrates the effect of a fixed encryption context and unrestricted access. Real tokenization services can use randomized tokens or different access and rate limits.
@@ -1248,7 +1269,7 @@ function template(): string {
           The interactive FF3-1 comparison uses AES-256.</p>
       </section>
 
-      <section class="panel start-here" aria-labelledby="start-heading">
+      <section class="panel start-here" id="start-here" aria-labelledby="start-heading">
         <h2 id="start-heading">Start here — the whole idea in one encrypt</h2>
         <p class="callout">Format-Preserving Encryption keeps the <em>shape</em> of a value: a 16-digit input encrypts to a 16-digit output. Enter a fictional 16-digit value, press Encrypt, and compare. No keys or hex to think about yet — those live in the panels below once you have the idea.</p>
         <div class="field">
@@ -1291,7 +1312,7 @@ function template(): string {
         </details>
       </section>
 
-      <section class="grid" aria-label="Interactive panels">
+      <section class="grid" id="use-case-panels" aria-label="Interactive panels">
 
         <article class="panel" aria-labelledby="panel1-heading">
           <h3 id="panel1-heading">Panel 1 — Payment Card Format and Checksum</h3>
@@ -1451,7 +1472,7 @@ function template(): string {
 
       </section>
 
-      <section class="panel walkthrough" aria-labelledby="rounds-heading">
+      <section class="panel walkthrough" id="feistel-walkthrough" aria-labelledby="rounds-heading">
         <h2 id="rounds-heading">Inside FF1 — Feistel Round Walkthrough</h2>
         <p class="callout">FF1 is a 10-round Feistel network. FF1 splits the input into halves <strong>A | B</strong> once. Each round derives <strong>Y</strong> using the current <strong>B</strong>, moves that <strong>B</strong> to the left, and puts <code>(A + Y) mod radix<sup>m</sup></code> on the right. This panel runs a real encryption and shows the state after every round so you can watch the mixing happen.</p>
         <div class="field">
@@ -1538,7 +1559,7 @@ function template(): string {
         <p class="status" id="rounds-status" role="status" aria-live="polite">Idle.</p>
       </section>
 
-      <section class="panel fail-lab" aria-labelledby="fail-heading">
+      <section class="panel fail-lab" id="failure-lab" aria-labelledby="fail-heading">
         <h2 id="fail-heading">Failure Lab — Why FPE Still Leaks</h2>
         <p class="callout">FPE preserves the input format. Reusing a key and tweak exposes repeated values. Here you can count those repeats, compare two encryptions with different tweaks, and check the domain against the proposed FF1 minimum of 1,000,000.</p>
 
@@ -1609,13 +1630,6 @@ function template(): string {
         </div>
         <p id="fail-dom-out" class="status" role="status" aria-live="polite">-</p>
       </section>
-
-      <nav class="links" aria-label="Related demos and resources">
-        <a href="https://github.com/systemslibrarian/crypto-lab-iron-letter" target="_blank" rel="noreferrer">crypto-lab-iron-letter</a>
-        <a href="https://github.com/systemslibrarian/crypto-lab-shadow-vault" target="_blank" rel="noreferrer">crypto-lab-shadow-vault</a>
-        <a href="https://github.com/systemslibrarian/crypto-compare" target="_blank" rel="noreferrer">crypto-compare: Format-Preserving Encryption</a>
-        <a href="https://github.com/systemslibrarian/crypto-lab-format-ward" target="_blank" rel="noreferrer">GitHub repo</a>
-      </nav>
 
     </main>
   `;
