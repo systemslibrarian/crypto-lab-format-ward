@@ -1,6 +1,7 @@
 """Native challenger matching Format Ward's four browser constructions."""
 
 import secrets
+from typing import NamedTuple
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -16,6 +17,21 @@ SWAP_OR_NOT_ROUNDS = 108
 
 class GameError(Exception):
     """A fail-closed oracle or return-value error."""
+
+
+class Outcome(NamedTuple):
+    """One finished game, with the same title and detail as the page."""
+
+    won: bool
+    title: str
+    detail: str
+    target: int
+    known: int
+    guess: int
+
+
+def _binary(code, width):
+    return format(code, f"0{width}b")
 
 
 class Draw:
@@ -225,8 +241,15 @@ class MessageRecoveryGame:
 
     def finish(self, answer):
         self._available()
-        if not isinstance(answer, bytes) or len(answer) != 1 or answer[0] >= 1 << self.domain_bits:
-            self.failure = GameError("recover(oracle) must return exactly one in-domain byte.")
+        if type(answer) is not bytes or len(answer) != 1 or answer[0] >= 1 << self.domain_bits:
+            self.failure = GameError(f"Return exactly one byte whose value is from 0 through {(1 << self.domain_bits) - 1}.")
             raise self.failure
         self.closed = True
-        return answer[0] == self.target
+        self.key = b""
+        guess = answer[0]
+        won = guess == self.target
+        width = self.domain_bits
+        detail = (f"Your answer was {_binary(guess, width)}; the target was {_binary(self.target, width)}; "
+                  f"the known message was {_binary(self.known, width)}. Guessing a left half other than L\u2032 "
+                  f"wins with probability 1/(M \u2212 1) = 1/{(1 << self.half_bits) - 1}.")
+        return Outcome(won, "Target message recovered" if won else "Wrong message", detail, self.target, self.known, guess)

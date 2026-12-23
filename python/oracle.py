@@ -1,6 +1,10 @@
 """Public imports and deterministic fixture adapter for the Format Ward kit."""
 
-from labkit.game import MessageRecoveryGame, ff3_1_encrypt_batch
+from labkit.game import SPECS, MessageRecoveryGame, ff3_1_encrypt_batch
+
+# The kit's names for the page's four exercises, in the page's order.
+EXERCISES = ("feistel-ideal", "ff3-1", "random-perm", "swap-or-not")
+assert set(EXERCISES) == set(SPECS)
 
 
 def create_game(construction="ff3-1"):

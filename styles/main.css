@@ -1189,6 +1189,24 @@ textarea {
 /* This page styles every <button> full-width with a top margin. Undo that inside
    the shared runner, at zero specificity, so the runner's own layout rules win. */
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
+/* The page also draws every <input> as a text box (appearance: none, a 44px minimum height),
+   which turned the runner's language radio buttons into empty boxes with no visible choice.
+   Give them their own radio look back. */
+#challenge.student-workspace .student-language input[type="radio"] {
+  appearance: auto;
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  overflow: visible;
+}
+/* Code fonts can draw ->, <= and == as one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 /* ── The exhibit strip, under the hero and the Challenge callout ──
    --strip-line is the cell boundary, the lab's control-border colour (3:1 against the page and
    against a cell, hovered or not). Each cell draws its own top and left line; the list draws the

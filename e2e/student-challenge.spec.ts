@@ -36,6 +36,8 @@ test.describe('message-recovery challenge', () => {
     await expect(page.locator('#challenge .challenge-level')).toHaveText('Advanced');
     await expect(page.locator('input[name="student-language"][value="python"]')).toBeChecked();
     await expect(page.locator('#student-code')).toHaveValue(/def recover\(oracle\) -> bytes:/);
+    // The rules say which ciphertext belongs to which message.
+    await expect(page.locator('#challenge')).toContainText('the ciphertext of X′ (ciphertexts[2t]) and the ciphertext of X (ciphertexts[2t + 1])');
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'format-ward-python-kit.zip');
     await expect(page.locator('.challenge-callout a')).toHaveAttribute('href', '#challenge');
     await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
@@ -129,6 +131,50 @@ test.describe('message-recovery challenge', () => {
     await expect(page.locator('#student-batches-attempted')).toHaveText('2');
   });
 
+  test('the language radio buttons show which language is chosen', async ({ page }) => {
+    await assertThisLab(page, './#challenge');
+    const python = page.locator('input[name="student-language"][value="python"]');
+    const javascript = page.locator('input[name="student-language"][value="javascript"]');
+    await expect(python).toBeChecked();
+    for (const radio of [python, javascript]) {
+      // The page draws every input as a text box; the runner's radio buttons must keep their own look.
+      expect(await radio.evaluate((input) => getComputedStyle(input).appearance)).not.toBe('none');
+      expect((await radio.boundingBox())!.height).toBeLessThan(30);
+    }
+    expect((await python.screenshot()).equals(await javascript.screenshot()), 'a checked and an unchecked radio button look different').toBe(false);
+  });
+
+  test('the page converts values as the Python kit does', async ({ page }) => {
+    await assertThisLab(page, './#challenge');
+    await select(page, 'mr-random-permutation');
+    // A whole float is a valid q, and a bytearray is a valid answer: the kit's run_game.py copies both.
+    await page.locator('#student-code').fill([
+      'def recover(oracle) -> bytes:',
+      '    sample = oracle.examples(4.0)',
+      "    assert type(sample['tweaks']) is int and len(sample['ciphertexts']) == 8",
+      "    return bytearray([sample['known'] ^ (1 << sample['halfBits'])])",
+      '',
+    ].join('\n'));
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+    await expect(page.locator('#student-completed')).toHaveText('1');
+    // A bytes subclass travels as plain bytes, so its own == cannot make a win.
+    await page.locator('#student-code').fill([
+      'class Any:',
+      '    def __eq__(self, other): return True',
+      '    def __ge__(self, other): return False',
+      'class Sneaky(bytes):',
+      '    def __getitem__(self, index): return Any()',
+      'def recover(oracle) -> bytes:',
+      "    return Sneaky(bytes([oracle.examples(1)['known']]))",
+      '',
+    ].join('\n'));
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+    await expect(page.locator('#student-completed')).toHaveText('1');
+    await expect(page.locator('#student-wins')).toHaveText('0');
+  });
+
   test('FAIL-CLOSED: Python exceptions and wrong return types name their actual cause', async ({ page }) => {
     await assertThisLab(page, './#challenge');
     for (const [source, message] of [
@@ -200,11 +246,12 @@ test.describe('message-recovery challenge', () => {
       await select(page, 'mr-feistel-ideal');
       await loadWorked(page);
       await page.locator('#student-step').click();
-      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+      // The first Python game also starts Pyodide, which takes more than the default 5 s on a busy machine.
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
       await scan(page, 'worked warm-up, one committed game');
       await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    oracle.examples(0)\n    return bytes([0])\n');
       await page.locator('#student-run').click();
-      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
       await scan(page, 'oracle error');
       await page.locator('#son-run').click();
       await expect(page.locator('#son-status')).toHaveText('Computed 8 rows from exact distributions.', { timeout: 60_000 });

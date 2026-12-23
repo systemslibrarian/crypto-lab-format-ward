@@ -39,7 +39,9 @@ round functions, or challenge internals.
 in `1..8192` for FF3-1, the random-permutation control, and swap-or-not. A
 second call, an out-of-range value, an outstanding unawaited call, or any call
 after the game closes is invalid and aborts that batch. Student code has no
-persistent state between games or runs.
+persistent state between games or runs. The page reads numbers as JavaScript
+does, so a whole float such as `4.0` is the integer 4; the kit's `run_game.py`
+converts it the same way.
 
 ## Fresh sampling
 

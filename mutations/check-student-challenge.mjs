@@ -42,6 +42,14 @@ const owners = {
   'q not honoured': SEMANTICS + 'returns exactly 2q ciphertext bytes for the q the program asked for',
   'control response becomes a plain Array': SEMANTICS + 'every construction on the 4-bit domain returns the same response representation and the same exact errors',
   'construction-dependent error message': SEMANTICS + 'every construction on the 4-bit domain returns the same response representation and the same exact errors',
+  'answer length not checked': SEMANTICS + 'accepts exactly one byte inside the domain as the answer',
+  'answer domain not checked': SEMANTICS + 'accepts exactly one byte inside the domain as the answer',
+  'q budget off by one': SEMANTICS + 'accepts q up to each construction\'s budget and refuses everything else with one message',
+  'non-integer q accepted': SEMANTICS + 'accepts q up to each construction\'s budget and refuses everything else with one message',
+  'response leaks the target': SEMANTICS + 'answers examples(q) with the public fields only',
+  'secrets from Math.random': SEMANTICS + 'draws every secret from crypto.getRandomValues when no test source is given',
+  'fixed FF3-1 key': SEMANTICS + 'replays FF3-1 pairs under one shared tweak with the lab\'s WebCrypto FF3-1',
+  'warm-up round functions shared by all tweaks': 'message-recovery success rates match the brief\'s predictions > warm-up, q = 128: LHR ≈ 0.746',
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -69,6 +77,14 @@ const mutations = [
   ['scored with pending query', [[CHALLENGE, 'if (pending !== 0) return fail(', 'if (false) return fail(']]],
   ['q not honoured', [[CHALLENGE, 'const ciphertexts = encryptExamples(construction, secrets, q, draw, key);', 'const ciphertexts = encryptExamples(construction, secrets, spec.maxTweaks, draw, key);']]],
   ['control response becomes a plain Array', [[CHALLENGE, '            ciphertexts,\n          };', '            ciphertexts: construction === "random-perm" ? (Array.from(ciphertexts) as unknown as Uint8Array) : ciphertexts,\n          };']]],
+  ['answer length not checked', [[CHALLENGE, 'raw.length !== 1 || raw[0]', 'raw[0]']]],
+  ['answer domain not checked', [[CHALLENGE, 'raw[0] >= 1 << spec.domainBits', 'raw[0] >= 256']]],
+  ['q budget off by one', [[CHALLENGE, 'raw > spec.maxTweaks)', 'raw > spec.maxTweaks + 1)']]],
+  ['non-integer q accepted', [[CHALLENGE, '!Number.isInteger(raw) || raw < 1', 'raw < 1']]],
+  ['response leaks the target', [[CHALLENGE, '            tweaks: q,\n', '            tweaks: q,\n            target: secrets.target,\n']]],
+  ['secrets from Math.random', [[CHALLENGE, 'crypto.getRandomValues(out.subarray(offset, Math.min(length, offset + 65536)));', 'out.subarray(offset, Math.min(length, offset + 65536)).forEach((_, i, view) => { view[i] = Math.floor(Math.random() * 256); });']]],
+  ['fixed FF3-1 key', [[CHALLENGE, 'construction === "ff3-1" ? draw.bytes(32) :', 'construction === "ff3-1" ? new Uint8Array(32).fill(7) :']]],
+  ['warm-up round functions shared by all tweaks', [[CHALLENGE, '    for (let t = 0; t < q; t += 1) {\n      const tables = Array.from({ length: FEISTEL_IDEAL_ROUNDS }, () => new Map<number, number>());', '    const tables = Array.from({ length: FEISTEL_IDEAL_ROUNDS }, () => new Map<number, number>());\n    for (let t = 0; t < q; t += 1) {']]],
   ['construction-dependent error message', [[CHALLENGE, '        } catch (error) {\n          return fail(error);\n        }\n        pending += 1;', '        } catch (error) {\n          return fail(construction === "swap-or-not" ? new RangeError(`${(error as Error).message} `) : error);\n        }\n        pending += 1;']]],
 ];
 

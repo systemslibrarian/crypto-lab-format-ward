@@ -4,7 +4,7 @@
  * game, CL16264 Fig. 1) or from the brief's independent Python computation —
  * never read back from the challenger itself.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from 'node:fs';
 import { ff3_1EncryptUnchecked } from "../ff3";
 import { importFf3KeyFromHex, stringToSymbols } from "../ff1";
@@ -76,7 +76,7 @@ describe("exact per-tweak distributions match the brief's independent computatio
     const v = voteDistribution(feistelLeftPair(4, 16, 16, "xor", 5, 9, 3), 16, "xor", 9);
     expect(v[5].toFixed(6)).toBe("0.121094");
     expect(v[0].toFixed(6)).toBe("0.058594");
-  });
+  }, 60_000); // exact dynamic programming over 16^4 states: seconds on a busy machine
   it("an ideal permutation gives 4/15 to each value other than L' and 3/15 to L'", () => {
     expect(Array.from(idealVoteDistribution(4, 4, 2), (x) => x * 15)).toEqual([4, 4, 3, 4].map((x) => expect.closeTo(x, 12)));
   });
@@ -108,6 +108,7 @@ async function playOnce(construction: MrConstruction, seed: string, q: number, a
 describe("message-recovery game semantics", () => {
   it("replays FF3-1 pairs under one shared tweak with the lab's WebCrypto FF3-1", async () => {
     const { platform, response, record } = await playOnce("ff3-1", "replay", 16, () => 0);
+    expect(platform.draws[0], "every FF3-1 game first draws its own 32-byte AES key").toHaveLength(32);
     const key = await importFf3KeyFromHex(hex(platform.draws[0]));
     const tweaks = platform.draws.filter((d) => d.length === 7);
     expect(tweaks).toHaveLength(16);
@@ -203,6 +204,70 @@ describe("message-recovery game semantics", () => {
     for (let i = 0; i < per; i += 1) {
       expect(errors[i]).toBe(errors[i + per]);
       expect(errors[i]).toBe(errors[i + 2 * per]);
+    }
+  });
+
+  it("accepts q up to each construction's budget and refuses everything else with one message", async () => {
+    for (const construction of ["feistel-ideal", "ff3-1", "random-perm", "swap-or-not"] as const) {
+      const max = MR_SPECS[construction].maxTweaks;
+      if (construction !== "ff3-1") {
+        const game = await createMrChallenge(construction, seededPlatform(`max-${construction}`));
+        const response = (await game.oracles.examples(max)) as { ciphertexts: Uint8Array; tweaks: number };
+        expect(response.tweaks).toBe(max);
+        expect(response.ciphertexts).toHaveLength(2 * max);
+      }
+      for (const bad of [0, -1, max + 1, 1.5, Number.NaN, true, "8", null, [1], undefined]) {
+        const game = await createMrChallenge(construction, seededPlatform(`bad-${construction}`));
+        await expect(game.oracles.examples(bad), `${construction} q = ${String(bad)}`).rejects.toThrow(`examples(q) needs an integer q from 1 through ${max}.`);
+      }
+    }
+  });
+
+  it("accepts exactly one byte inside the domain as the answer", async () => {
+    const accepted = async (construction: MrConstruction, value: number) => {
+      const game = await createMrChallenge(construction, seededPlatform(`answer-${construction}-${value}`));
+      await game.oracles.examples(1);
+      expect(game.parseResult(Uint8Array.of(value))[0]).toBe(value);
+    };
+    await accepted("ff3-1", 15);
+    await accepted("feistel-ideal", 255);
+    for (const [construction, bad, max] of [
+      ["ff3-1", Uint8Array.of(16), 15], ["random-perm", Uint8Array.of(255), 15], ["swap-or-not", new Uint8Array(0), 15],
+      ["ff3-1", Uint8Array.of(1, 1), 15], ["ff3-1", [5], 15], ["ff3-1", 5, 15], ["ff3-1", "\u0005", 15],
+    ] as const) {
+      const game = await createMrChallenge(construction, seededPlatform(`bad-answer-${construction}`));
+      await game.oracles.examples(1);
+      expect(() => game.parseResult(bad), `${construction} ${String(bad)}`).toThrow(`Return exactly one byte whose value is from 0 through ${max}.`);
+      // The refusal ends the game: even the right answer is refused afterwards.
+      expect(() => game.finish(Uint8Array.of(0))).toThrow(`Return exactly one byte whose value is from 0 through ${max}.`);
+    }
+  });
+
+  it("answers examples(q) with the public fields only", async () => {
+    for (const construction of ["feistel-ideal", "ff3-1", "random-perm", "swap-or-not"] as const) {
+      const game = await createMrChallenge(construction, seededPlatform(`fields-${construction}`));
+      const response = (await game.oracles.examples(3)) as Record<string, unknown>;
+      expect(Object.keys(response).sort()).toEqual(["ciphertexts", "domainBits", "halfBits", "known", "tweaks"]);
+      expect([response.domainBits, response.halfBits, response.tweaks]).toEqual([MR_SPECS[construction].domainBits, MR_SPECS[construction].halfBits, 3]);
+    }
+  });
+
+  it("draws every secret from crypto.getRandomValues when no test source is given", async () => {
+    const spy = vi.spyOn(crypto, "getRandomValues");
+    try {
+      const keys: string[] = [];
+      for (let g = 0; g < 2; g += 1) {
+        spy.mockClear();
+        const game = await createMrChallenge("ff3-1");
+        expect(spy).toHaveBeenCalled();
+        keys.push(hex(spy.mock.calls[0][0] as Uint8Array));
+        await game.oracles.examples(2);
+        await game.finish(Uint8Array.of(0));
+      }
+      expect(keys[0]).toHaveLength(64);
+      expect(keys[0]).not.toBe(keys[1]);
+    } finally {
+      spy.mockRestore();
     }
   });
 

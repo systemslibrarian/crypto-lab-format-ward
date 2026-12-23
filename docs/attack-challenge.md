@@ -78,15 +78,25 @@ which is Theorem 4's own model, so no pseudorandom-function term is added.
 - an independent swap-or-not written from CL16264 Fig. 1;
 - fresh, correctly related messages in every game;
 - one call per game, fatal errors, and no scoring while a call is outstanding;
-- identical response shapes and exact error strings across the three 4-bit worlds.
+- identical response shapes and exact error strings across the three 4-bit worlds;
+- the q budget of every construction (the largest q works, one more is refused),
+  one-byte in-domain answers only, and a response with the five public fields only;
+- secrets drawn from `crypto.getRandomValues`, with a new key in every game.
 
 `src/challenge/mr-statistics.test.ts` runs the worked and known-bad programs on
 seeded games and checks the success rates above.
 
-`npm run test:student-mutations` applies 18 mutations to the challenger and the
+`npm run test:student-mutations` applies 26 mutations to the challenger and the
 batched FF3-1, each of which breaks the success check rather than the display.
 It requires each to be caught by its named owning assertion. The evidence is in
 `docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+
+`python/tests/test_kit.py` holds the take-home kit to the same rules: the shared
+FF3-1 fixtures, a Figure 1 swap-or-not reference, fresh keys, tweaks and messages,
+the q budgets and answer rules with the page's exact messages, the solutions winning
+and the controls losing, and `run_game.py` itself: the program runs in a separate
+Python process that offers only `examples`, values are converted as on the page,
+refusals stay fatal even when caught, and a game has a 4-second limit.
 
 ## What this cannot show
 

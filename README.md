@@ -93,7 +93,7 @@ removal of one format distinction, not anonymity against other metadata. Unique
 matches are claims only about the declared complete roster, not proof of identity
 in a real or incomplete population. No FF1 key recovery is claimed.
 
-Validation: 66 unit tests and 67 browser/accessibility tests, including desktop
+Validation: 76 unit tests and 81 browser/accessibility tests, including desktop
 and 380px scans of the padded, FF1, disclosure, retired, Challenge, and Further
 reading states in both palettes. Run
 `node tools/check-format-mutations.mjs` for successful-build assertion mutations
@@ -114,9 +114,21 @@ Rogaway, CRYPTO 2012, doi:10.1007/978-3-642-32009-5_1). A separate panel compute
 exactly how the attack's per-tweak signal fades as swap-or-not rounds increase,
 beside Theorem 4's proven bound.
 
+Each game draws a known message X′ = (L′, R) and a hidden target X = (L, R) with
+L ≠ L′. The program calls `sample = oracle.examples(q)` once (q up to 128 in the
+warm-up, up to 8192 otherwise) and gets `known`, `domainBits`, `halfBits`, `tweaks`
+and `ciphertexts`, where `ciphertexts[2 * t]` is the ciphertext of X′ under tweak t
+and `ciphertexts[2 * t + 1]` the ciphertext of X. It returns `bytes([code])`, one
+byte holding the code of X with the left half in the high bits, and wins when that
+equals X. A random guess at a left half other than L′ wins with probability
+1/(M − 1): 1/15 in the warm-up, 1/3 otherwise. Predicted results for the worked
+Left-Half Recovery vote: about 0.746 in the warm-up at q = 128, about 0.951 on FF3-1
+at q = 8192, and the 1/3 baseline against the random-permutation control and
+swap-or-not.
+
 The challenge runs FF3-1 below the minimum domain in the 2019 initial public
 draft. Its results apply to the classroom parameters. The game, the predictions and their
-methods, and the checker's 18 tested mutations are in
+methods, and the checker's 26 tested mutations are in
 [docs/attack-challenge.md](docs/attack-challenge.md). The challenger uses a batched
 synchronous FF3-1 built on `@noble/ciphers` AES-ECB, because a game needs 16,384
 encryptions. Tests hold it to the ACVP FF3-1 vectors and to the page's WebCrypto
@@ -124,9 +136,11 @@ FF3-1.
 
 The browser defaults to Python and retains JavaScript only as this lab's permitted
 comparison toggle. The downloadable `python/` kit contains the oracle,
-`run_game.py`, starters, worked solutions, shared fixtures, and tests. Install the
-maintained `cryptography` package for its AES implementation; the kit does not
-hand-roll AES.
+`run_game.py`, starters, worked solutions, shared fixtures, and tests. As on the
+page, `run_game.py` runs the student's program in a separate Python process that
+gets only `oracle.examples`, so the program cannot reach the game's key or target.
+Install the maintained `cryptography` package for its AES implementation; the kit
+does not hand-roll AES.
 
 ## Build & Verify
 
