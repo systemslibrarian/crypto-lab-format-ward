@@ -5,7 +5,7 @@
     "doi": "10.1007/978-3-642-05445-7_19",
     "catalogId": "CL392",
     "checkedUtc": "2026-12-23",
-    "note": "The research paper named for the primitive this lab demonstrates, with its security definitions: read it for the goal itself, a ciphertext in the same format as its plaintext, which the Start here exhibit shows before NIST’s FF1 and FF3-1 modes appear."
+    "note": "The paper named for the primitive this lab demonstrates, with security definitions for it: read it for the goal that the Start here exhibit shows, a 16-digit value that encrypts to another 16-digit value."
   },
   {
     "label": "Scope and standard history",
