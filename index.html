@@ -136,6 +136,45 @@
   })();
 </script>
     <div id="app"></div>
+    <div class="shell">
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Format-preserving encryption as a primitive.</strong> Mihir Bellare, Thomas Ristenpart, Phillip Rogaway and Till Stegers, “Format-Preserving Encryption,” Selected Areas in Cryptography – SAC 2009, 2009, pp. 295–312. <a href="https://doi.org/10.1007/978-3-642-05445-7_19" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-05445-7_19</a>. The research paper named for the primitive this lab demonstrates, with its security definitions: read it for the goal itself, a ciphertext in the same format as its plaintext, which the Start here exhibit shows before NIST’s FF1 and FF3-1 modes appear.</li>
+      <li><strong>Scope and standard history.</strong> Morris Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption,” NIST Special Publication 800-38G, 2016. <a href="https://doi.org/10.6028/nist.sp.800-38g" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38g</a>. Sections 4–6 define the FF1 and FF3 interfaces, parameters, and minimum-domain requirement used by the scope timeline.</li>
+      <li><strong>Scope and standard history.</strong> F. Betül Durak and Serge Vaudenay, “Breaking the FF3 Format-Preserving Encryption Standard over Small Domains,” Advances in Cryptology – CRYPTO 2017, 2017, pp. 679–707. <a href="https://doi.org/10.1007/978-3-319-63715-0_23" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-63715-0_23</a>. Sections 3–4 explain why small FF3 domains and many chosen tweaks expose structure and motivate the later parameter revision.</li>
+      <li><strong>Small-domain attacks and swap-or-not.</strong> Viet Tung Hoang, Stefano Tessaro and Ni Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption,” Advances in Cryptology – CRYPTO 2018, 2018, pp. 221–251. <a href="https://doi.org/10.1007/978-3-319-96884-1_8" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-96884-1_8</a>. Sections 3–5 give multi-target attacks on small-domain Feistel FPE and the query/round limits summarized in this contrast.</li>
+      <li><strong>Small-domain attacks and swap-or-not.</strong> Tim Beyne, “Linear Cryptanalysis of FF3-1 and FEA,” Advances in Cryptology – CRYPTO 2021, 2021, pp. 41–69. <a href="https://doi.org/10.1007/978-3-030-84242-0_3" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-030-84242-0_3</a>. Sections 3–5 derive linear distinguishers for FF3-1 and make clear that a result on a tiny classroom domain is parameter-specific.</li>
+      <li><strong>Format re-identification.</strong> Martin Staal Boesgaard and Markus Juhl Larsen, “Format-Preserving Encryption Creates a Privacy Attack Surface for Re-Identification,” Cryptology ePrint Archive, Paper 2026/993, 2026. <a href="https://eprint.iacr.org/2026/993" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Sections 3.1–3.2 analyze how format and auxiliary information can narrow records without decrypting them; the lab uses an invented roster rather than importing the paper’s empirical rates.</li>
+      <li><strong>Challenge.</strong> Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. <a href="https://doi.org/10.1145/2976749.2978390" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978390</a>. Sections 4–5 define the chosen-tweak message-recovery game and Left-Half Recovery vote implemented by the four exercises.</li>
+      <li><strong>Small-domain attacks and swap-or-not; Challenge.</strong> Viet Tung Hoang, Ben Morris and Phillip Rogaway, “An Enciphering Scheme Based on a Card Shuffle,” Advances in Cryptology – CRYPTO 2012, 2012, pp. 1–13. <a href="https://doi.org/10.1007/978-3-642-32009-5_1" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-32009-5_1</a>. Figure 1 defines swap-or-not, and Theorem 4 supplies the per-tweak security bound recomputed by the table and Challenge control.</li>
+      <li><strong>Small-domain attacks and swap-or-not.</strong> Viet Tung Hoang, David Miller and Ni Trieu, “Attacks only Get Better: How to Break FF3 on Large Domains,” Advances in Cryptology – EUROCRYPT 2019, 2019, pp. 85–116. <a href="https://doi.org/10.1007/978-3-030-17656-3_4" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-030-17656-3_4</a>. Sections 3–5 develop FF3 slide attacks at larger domains; the page lists them as work this toy browser experiment cannot reproduce.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-fte/">Regex Veil — FTE</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-iron-letter/">Iron Letter</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/">Shadow Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+    <footer class="shell-foot" role="contentinfo">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+    </footer>
+    </div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

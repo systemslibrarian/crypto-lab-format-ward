@@ -76,18 +76,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — ECIES / RSA-OAEP / AES-256-GCM, hybrid encryption for the same data-protection space.
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM provides authenticated encryption. AES-CBC by itself provides confidentiality only.
-- [crypto-lab-envelope-kms](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) — AES key wrap and DEK/KEK key rotation for managing the keys FPE depends on.
-- [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — ChaCha20 stream encryption and nonce-reuse pitfalls.
-
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 ## Paper-derived format reidentification exhibit
 
 The separate format-leakage panel follows Boesgaard and Larsen,
@@ -155,13 +143,39 @@ The unit count and browser count are recorded from each release run rather than
 hard-coded here. The browser gate builds before serving and scans the production
 bundle in both themes.
 
-## Primary Sources
+## Further Reading
 
-- **Scope and standard history.** Morris Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption,” NIST Special Publication 800-38G, 2016. [doi:10.6028/nist.sp.800-38g](https://doi.org/10.6028/nist.sp.800-38g) — Sections 4–6 define the FF1 and FF3 interfaces, parameters, and minimum-domain requirement used by the scope timeline. (Catalog CL11475; Crossref checked 2026-12-11.)
-- **Scope and standard history.** F. Betül Durak and Serge Vaudenay, “Breaking the FF3 Format-Preserving Encryption Standard over Small Domains,” Advances in Cryptology – CRYPTO 2017, 2017, pp. 679–707. [doi:10.1007/978-3-319-63715-0_23](https://doi.org/10.1007/978-3-319-63715-0_23) — Sections 3–4 explain why small FF3 domains and many chosen tweaks expose structure and motivate the later parameter revision. (Catalog CL285; Crossref checked 2026-12-11.)
-- **Small-domain attacks and swap-or-not.** Viet Tung Hoang, Stefano Tessaro and Ni Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption,” Advances in Cryptology – CRYPTO 2018, 2018, pp. 221–251. [doi:10.1007/978-3-319-96884-1_8](https://doi.org/10.1007/978-3-319-96884-1_8) — Sections 3–5 give multi-target attacks on small-domain Feistel FPE and the query/round limits summarized in this contrast. (Catalog CL393; Crossref checked 2026-12-11.)
-- **Small-domain attacks and swap-or-not.** Tim Beyne, “Linear Cryptanalysis of FF3-1 and FEA,” Advances in Cryptology – CRYPTO 2021, 2021, pp. 41–69. [doi:10.1007/978-3-030-84242-0_3](https://doi.org/10.1007/978-3-030-84242-0_3) — Sections 3–5 derive linear distinguishers for FF3-1 and make clear that a result on a tiny classroom domain is parameter-specific. (Catalog EP2021-0815; Crossref checked 2026-12-11.)
-- **Format re-identification.** Martin Staal Boesgaard and Markus Juhl Larsen, “Format-Preserving Encryption Creates a Privacy Attack Surface for Re-Identification,” Cryptology ePrint Archive, Paper 2026/993, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/993) — Sections 3.1–3.2 analyze how format and auxiliary information can narrow records without decrypting them; the lab uses an invented roster rather than importing the paper’s empirical rates. (Catalog CL090; checked 2026-12-11.)
-- **Challenge.** Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. [doi:10.1145/2976749.2978390](https://doi.org/10.1145/2976749.2978390) — Sections 4–5 define the chosen-tweak message-recovery game and Left-Half Recovery vote implemented by the four exercises. (Catalog CL394; Crossref checked 2026-12-11.)
-- **Small-domain attacks and swap-or-not; Challenge.** Viet Tung Hoang, Ben Morris and Phillip Rogaway, “An Enciphering Scheme Based on a Card Shuffle,” Advances in Cryptology – CRYPTO 2012, 2012, pp. 1–13. [doi:10.1007/978-3-642-32009-5_1](https://doi.org/10.1007/978-3-642-32009-5_1) — Figure 1 defines swap-or-not, and Theorem 4 supplies the per-tweak security bound recomputed by the table and Challenge control. (Catalog CL16264; Crossref checked 2026-12-11.)
-- **Small-domain attacks and swap-or-not.** Viet Tung Hoang, David Miller and Ni Trieu, “Attacks only Get Better: How to Break FF3 on Large Domains,” Advances in Cryptology – EUROCRYPT 2019, 2019, pp. 85–116. [doi:10.1007/978-3-030-17656-3_4](https://doi.org/10.1007/978-3-030-17656-3_4) — Sections 3–5 develop FF3 slide attacks at larger domains; the page lists them as work this toy browser experiment cannot reproduce. (Catalog EP2019-0244; Crossref checked 2026-12-11.)
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Format-preserving encryption as a primitive.** Mihir Bellare, Thomas Ristenpart, Phillip Rogaway and Till Stegers, “Format-Preserving Encryption,” Selected Areas in Cryptography – SAC 2009, 2009, pp. 295–312. [doi:10.1007/978-3-642-05445-7_19](https://doi.org/10.1007/978-3-642-05445-7_19). The research paper named for the primitive this lab demonstrates, with its security definitions: read it for the goal itself, a ciphertext in the same format as its plaintext, which the Start here exhibit shows before NIST’s FF1 and FF3-1 modes appear.
+- **Scope and standard history.** Morris Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption,” NIST Special Publication 800-38G, 2016. [doi:10.6028/nist.sp.800-38g](https://doi.org/10.6028/nist.sp.800-38g). Sections 4–6 define the FF1 and FF3 interfaces, parameters, and minimum-domain requirement used by the scope timeline.
+- **Scope and standard history.** F. Betül Durak and Serge Vaudenay, “Breaking the FF3 Format-Preserving Encryption Standard over Small Domains,” Advances in Cryptology – CRYPTO 2017, 2017, pp. 679–707. [doi:10.1007/978-3-319-63715-0_23](https://doi.org/10.1007/978-3-319-63715-0_23). Sections 3–4 explain why small FF3 domains and many chosen tweaks expose structure and motivate the later parameter revision.
+- **Small-domain attacks and swap-or-not.** Viet Tung Hoang, Stefano Tessaro and Ni Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption,” Advances in Cryptology – CRYPTO 2018, 2018, pp. 221–251. [doi:10.1007/978-3-319-96884-1_8](https://doi.org/10.1007/978-3-319-96884-1_8). Sections 3–5 give multi-target attacks on small-domain Feistel FPE and the query/round limits summarized in this contrast.
+- **Small-domain attacks and swap-or-not.** Tim Beyne, “Linear Cryptanalysis of FF3-1 and FEA,” Advances in Cryptology – CRYPTO 2021, 2021, pp. 41–69. [doi:10.1007/978-3-030-84242-0_3](https://doi.org/10.1007/978-3-030-84242-0_3). Sections 3–5 derive linear distinguishers for FF3-1 and make clear that a result on a tiny classroom domain is parameter-specific.
+- **Format re-identification.** Martin Staal Boesgaard and Markus Juhl Larsen, “Format-Preserving Encryption Creates a Privacy Attack Surface for Re-Identification,” Cryptology ePrint Archive, Paper 2026/993, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/993). Sections 3.1–3.2 analyze how format and auxiliary information can narrow records without decrypting them; the lab uses an invented roster rather than importing the paper’s empirical rates.
+- **Challenge.** Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. [doi:10.1145/2976749.2978390](https://doi.org/10.1145/2976749.2978390). Sections 4–5 define the chosen-tweak message-recovery game and Left-Half Recovery vote implemented by the four exercises.
+- **Small-domain attacks and swap-or-not; Challenge.** Viet Tung Hoang, Ben Morris and Phillip Rogaway, “An Enciphering Scheme Based on a Card Shuffle,” Advances in Cryptology – CRYPTO 2012, 2012, pp. 1–13. [doi:10.1007/978-3-642-32009-5_1](https://doi.org/10.1007/978-3-642-32009-5_1). Figure 1 defines swap-or-not, and Theorem 4 supplies the per-tweak security bound recomputed by the table and Challenge control.
+- **Small-domain attacks and swap-or-not.** Viet Tung Hoang, David Miller and Ni Trieu, “Attacks only Get Better: How to Break FF3 on Large Domains,” Advances in Cryptology – EUROCRYPT 2019, 2019, pp. 85–116. [doi:10.1007/978-3-030-17656-3_4](https://doi.org/10.1007/978-3-030-17656-3_4). Sections 3–5 develop FF3 slide attacks at larger domains; the page lists them as work this toy browser experiment cannot reproduce.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Regex Veil — FTE](https://systemslibrarian.github.io/crypto-lab-fte/)
+- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/)
+- [Shadow Vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/)
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

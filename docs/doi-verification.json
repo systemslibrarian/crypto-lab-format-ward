@@ -1,0 +1,138 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title, year and first author match the Master Catalog row (a row that holds an ePrint version gives the ePrint year). The paper added on 2026-12-23 (Bellare, Ristenpart, Rogaway and Stegers 2009) has no OpenAlex abstract, so its note keeps to the title and the OpenAlex keywords. The Boesgaard and Larsen entry has no DOI and is listed by its official ePrint source. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1007/978-3-642-05445-7_19",
+      "title": "Format-Preserving Encryption",
+      "authors": [
+        "Mihir Bellare",
+        "Thomas Ristenpart",
+        "Phillip Rogaway",
+        "Till Stegers"
+      ],
+      "year": 2009,
+      "venue": "Lecture notes in computer science",
+      "pages": "295-312",
+      "catalogId": "CL392",
+      "catalogNote": "Catalog row CL392 holds the IACR ePrint version (2009/251) with no DOI; the DOI is the SAC 2009 proceedings version, whose OpenAlex record lists that ePrint PDF among its locations. Title, year 2009 and first author Mihir Bellare match the row.",
+      "abstractNote": "OpenAlex has no abstract for this paper; its OpenAlex keywords are \"format-preserving encryption\" and \"security definitions\". The note keeps to the title, those keywords and the lab’s own Start here exhibit.",
+      "citation": "Mihir Bellare, Thomas Ristenpart, Phillip Rogaway and Till Stegers, “Format-Preserving Encryption,” Selected Areas in Cryptography – SAC 2009, 2009, pp. 295–312.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-05445-7_19"
+    },
+    {
+      "doi": "10.6028/nist.sp.800-38g",
+      "title": "Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption",
+      "authors": [
+        "Morris J. Dworkin"
+      ],
+      "year": 2016,
+      "catalogId": "CL11475",
+      "citation": "Morris Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption,” NIST Special Publication 800-38G, 2016.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.6028/nist.sp.800-38g"
+    },
+    {
+      "doi": "10.1007/978-3-319-63715-0_23",
+      "title": "Breaking the FF3 Format-Preserving Encryption Standard over Small Domains",
+      "authors": [
+        "F. Betül Durak",
+        "Serge Vaudenay"
+      ],
+      "year": 2017,
+      "venue": "Lecture notes in computer science",
+      "pages": "679-707",
+      "catalogId": "CL285",
+      "catalogNote": "Catalog row CL285 holds the IACR ePrint version (2017/521) with no DOI; the DOI is the CRYPTO 2017 proceedings version. Title, year 2017 and first author F. Betül Durak match the row.",
+      "citation": "F. Betül Durak and Serge Vaudenay, “Breaking the FF3 Format-Preserving Encryption Standard over Small Domains,” Advances in Cryptology – CRYPTO 2017, 2017, pp. 679–707.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-63715-0_23"
+    },
+    {
+      "doi": "10.1007/978-3-319-96884-1_8",
+      "title": "The Curse of Small Domains: New Attacks on Format-Preserving Encryption",
+      "authors": [
+        "Viet Tung Hoang",
+        "Stefano Tessaro",
+        "Ni Trieu"
+      ],
+      "year": 2018,
+      "venue": "Lecture notes in computer science",
+      "pages": "221-251",
+      "catalogId": "CL393",
+      "citation": "Viet Tung Hoang, Stefano Tessaro and Ni Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption,” Advances in Cryptology – CRYPTO 2018, 2018, pp. 221–251.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-96884-1_8"
+    },
+    {
+      "doi": "10.1007/978-3-030-84242-0_3",
+      "title": "Linear Cryptanalysis of FF3-1 and FEA",
+      "authors": [
+        "Tim Beyne"
+      ],
+      "year": 2021,
+      "venue": "Lecture notes in computer science",
+      "pages": "41-69",
+      "catalogId": "EP2021-0815",
+      "citation": "Tim Beyne, “Linear Cryptanalysis of FF3-1 and FEA,” Advances in Cryptology – CRYPTO 2021, 2021, pp. 41–69.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-84242-0_3"
+    },
+    {
+      "doi": "10.1145/2976749.2978390",
+      "title": "Message-Recovery Attacks on Feistel-Based Format Preserving Encryption",
+      "authors": [
+        "Mihir Bellare",
+        "Viet Tung Hoang",
+        "Stefano Tessaro"
+      ],
+      "year": 2016,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "444-455",
+      "catalogId": "CL394",
+      "citation": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2976749.2978390"
+    },
+    {
+      "doi": "10.1007/978-3-642-32009-5_1",
+      "title": "An Enciphering Scheme Based on a Card Shuffle",
+      "authors": [
+        "Viet Tung Hoang",
+        "Ben Morris",
+        "Phillip Rogaway"
+      ],
+      "year": 2012,
+      "venue": "Lecture notes in computer science",
+      "pages": "1-13",
+      "catalogId": "CL16264",
+      "citation": "Viet Tung Hoang, Ben Morris and Phillip Rogaway, “An Enciphering Scheme Based on a Card Shuffle,” Advances in Cryptology – CRYPTO 2012, 2012, pp. 1–13.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-32009-5_1"
+    },
+    {
+      "doi": "10.1007/978-3-030-17656-3_4",
+      "title": "Attacks only Get Better: How to Break FF3 on Large Domains",
+      "authors": [
+        "Viet Tung Hoang",
+        "David R. H. Miller",
+        "Ni Trieu"
+      ],
+      "year": 2019,
+      "venue": "Lecture notes in computer science",
+      "pages": "85-116",
+      "catalogId": "EP2019-0244",
+      "citation": "Viet Tung Hoang, David Miller and Ni Trieu, “Attacks only Get Better: How to Break FF3 on Large Domains,” Advances in Cryptology – EUROCRYPT 2019, 2019, pp. 85–116.",
+      "checkedUtc": "2026-12-23",
+      "previousCheck": "Checked against Crossref on 2026-12-11, when the list lived in src/reading.ts; that check date stays on the entry in src/reading.json.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-17656-3_4"
+    }
+  ]
+}

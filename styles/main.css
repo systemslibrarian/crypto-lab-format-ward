@@ -1240,18 +1240,16 @@ textarea {
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
 /* Shared rollout additions: the callout uses the lab accent; reading remains
    outside main so DOI decimals never enter result-region measurement audits. */
-.lecture-reading {
+#further-reading {
   margin-top: 2rem;
   padding: 1.5rem;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
 }
-.lecture-reading h2 { margin: 0 0 .6rem; }
-.lecture-reading > p { color: var(--muted); }
-.reading-list { padding-left: 1.35rem; line-height: 1.65; }
-.reading-list li { margin-block: .8rem; }
-.reading-refs { color: var(--text); font-weight: 700; }
-.reading-why { margin: .3rem 0 0; color: var(--muted); }
+#further-reading h2 { margin: 0 0 .6rem; }
+#further-reading > p { color: var(--muted); }
+#further-reading ul { padding-left: 1.35rem; line-height: 1.65; }
+#further-reading li { margin-block: .8rem; }
 [data-theme="light"] body .challenge-callout a { color: var(--accent-hover); }
 [data-theme="light"] body button:hover { border-color: var(--border-strong); }

@@ -1,0 +1,77 @@
+[
+  {
+    "label": "Format-preserving encryption as a primitive",
+    "citation": "Mihir Bellare, Thomas Ristenpart, Phillip Rogaway and Till Stegers, “Format-Preserving Encryption,” Selected Areas in Cryptography – SAC 2009, 2009, pp. 295–312.",
+    "doi": "10.1007/978-3-642-05445-7_19",
+    "catalogId": "CL392",
+    "checkedUtc": "2026-12-23",
+    "note": "The research paper named for the primitive this lab demonstrates, with its security definitions: read it for the goal itself, a ciphertext in the same format as its plaintext, which the Start here exhibit shows before NIST’s FF1 and FF3-1 modes appear."
+  },
+  {
+    "label": "Scope and standard history",
+    "citation": "Morris Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption,” NIST Special Publication 800-38G, 2016.",
+    "doi": "10.6028/nist.sp.800-38g",
+    "catalogId": "CL11475",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 4–6 define the FF1 and FF3 interfaces, parameters, and minimum-domain requirement used by the scope timeline."
+  },
+  {
+    "label": "Scope and standard history",
+    "citation": "F. Betül Durak and Serge Vaudenay, “Breaking the FF3 Format-Preserving Encryption Standard over Small Domains,” Advances in Cryptology – CRYPTO 2017, 2017, pp. 679–707.",
+    "doi": "10.1007/978-3-319-63715-0_23",
+    "catalogId": "CL285",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 3–4 explain why small FF3 domains and many chosen tweaks expose structure and motivate the later parameter revision."
+  },
+  {
+    "label": "Small-domain attacks and swap-or-not",
+    "citation": "Viet Tung Hoang, Stefano Tessaro and Ni Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption,” Advances in Cryptology – CRYPTO 2018, 2018, pp. 221–251.",
+    "doi": "10.1007/978-3-319-96884-1_8",
+    "catalogId": "CL393",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 3–5 give multi-target attacks on small-domain Feistel FPE and the query/round limits summarized in this contrast."
+  },
+  {
+    "label": "Small-domain attacks and swap-or-not",
+    "citation": "Tim Beyne, “Linear Cryptanalysis of FF3-1 and FEA,” Advances in Cryptology – CRYPTO 2021, 2021, pp. 41–69.",
+    "doi": "10.1007/978-3-030-84242-0_3",
+    "catalogId": "EP2021-0815",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 3–5 derive linear distinguishers for FF3-1 and make clear that a result on a tiny classroom domain is parameter-specific."
+  },
+  {
+    "label": "Format re-identification",
+    "citation": "Martin Staal Boesgaard and Markus Juhl Larsen, “Format-Preserving Encryption Creates a Privacy Attack Surface for Re-Identification,” Cryptology ePrint Archive, Paper 2026/993, 2026.",
+    "doi": null,
+    "catalogId": "CL090",
+    "checkedUtc": "2026-12-11",
+    "officialSource": "https://eprint.iacr.org/2026/993",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "A Cryptology ePrint Archive paper with no DOI; catalog row CL090 holds the official ePrint copy.",
+    "note": "Sections 3.1–3.2 analyze how format and auxiliary information can narrow records without decrypting them; the lab uses an invented roster rather than importing the paper’s empirical rates."
+  },
+  {
+    "label": "Challenge",
+    "citation": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455.",
+    "doi": "10.1145/2976749.2978390",
+    "catalogId": "CL394",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 4–5 define the chosen-tweak message-recovery game and Left-Half Recovery vote implemented by the four exercises."
+  },
+  {
+    "label": "Small-domain attacks and swap-or-not; Challenge",
+    "citation": "Viet Tung Hoang, Ben Morris and Phillip Rogaway, “An Enciphering Scheme Based on a Card Shuffle,” Advances in Cryptology – CRYPTO 2012, 2012, pp. 1–13.",
+    "doi": "10.1007/978-3-642-32009-5_1",
+    "catalogId": "CL16264",
+    "checkedUtc": "2026-12-11",
+    "note": "Figure 1 defines swap-or-not, and Theorem 4 supplies the per-tweak security bound recomputed by the table and Challenge control."
+  },
+  {
+    "label": "Small-domain attacks and swap-or-not",
+    "citation": "Viet Tung Hoang, David Miller and Ni Trieu, “Attacks only Get Better: How to Break FF3 on Large Domains,” Advances in Cryptology – EUROCRYPT 2019, 2019, pp. 85–116.",
+    "doi": "10.1007/978-3-030-17656-3_4",
+    "catalogId": "EP2019-0244",
+    "checkedUtc": "2026-12-11",
+    "note": "Sections 3–5 develop FF3 slide attacks at larger domains; the page lists them as work this toy browser experiment cannot reproduce."
+  }
+]

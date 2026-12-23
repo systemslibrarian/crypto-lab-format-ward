@@ -2,7 +2,6 @@ import { initUI } from "./ui";
 import { mountReidentification } from './reidentification-ui';
 import { mountMrChallenge } from './student-challenge';
 import { mountSwapOrNotPanel } from './swap-or-not-panel';
-import { readingSectionMarkup } from './reading';
 
 function installThemeToggle(): void {
 	const root = document.documentElement;
@@ -28,11 +27,10 @@ function installThemeToggle(): void {
 	});
 }
 
-function installChallengeAndReading(): void {
+function installChallenge(): void {
 	const main = document.querySelector('main');
 	const hero = main?.querySelector('.hero');
-	const footer = document.querySelector('footer');
-	if (!main || !hero || !footer) throw new Error('The page shell is incomplete.');
+	if (!main || !hero) throw new Error('The page shell is incomplete.');
 
 	const callout = document.createElement('p');
 	callout.className = 'challenge-callout';
@@ -43,13 +41,6 @@ function installChallengeAndReading(): void {
 	challenge.id = 'challenge';
 	challenge.setAttribute('aria-label', 'Challenge');
 	main.append(challenge);
-
-	const reading = document.createElement('section');
-	reading.id = 'lecture-reading';
-	reading.className = 'shell lecture-reading';
-	reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-	reading.innerHTML = readingSectionMarkup();
-	footer.before(reading);
 
 	const redirectLegacyChallengeHash = (): void => {
 		if (location.hash !== '#attack-challenge' && location.hash !== '#student-adversary') return;
@@ -63,6 +54,6 @@ function installChallengeAndReading(): void {
 initUI();
 mountReidentification();
 mountSwapOrNotPanel();
-installChallengeAndReading();
+installChallenge();
 mountMrChallenge();
 installThemeToggle();
