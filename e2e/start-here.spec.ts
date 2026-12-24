@@ -208,7 +208,7 @@ test('the first Encrypt control keeps keyboard focus through a failed request an
   await expect(page.locator('body')).toHaveAttribute('data-start-import-calls', '1');
   await expect(output).toHaveText('—');
   await page.evaluate(() => document.dispatchEvent(new Event('finish-start-import')));
-  await expect(status).toHaveText('Classroom key could not be loaded');
+  await expect(status).toHaveText('Encryption did not finish. No ciphertext was produced. Try Encrypt again.');
   await expect(encrypt).toBeFocused();
   await expect(encrypt).toBeEnabled();
   await page.keyboard.press('Enter');
