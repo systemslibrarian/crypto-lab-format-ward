@@ -544,11 +544,11 @@ th {
 }
 
 /* ── Walkthrough & Failure Lab panels ── */
-.walkthrough,
 .attack-lab {
   margin-top: 1rem;
 }
 
+.walkthrough,
 .fail-lab {
   margin-top: 1rem;
   grid-column: 1 / -1;
