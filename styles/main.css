@@ -545,6 +545,10 @@ th {
 
 /* ── Walkthrough & Failure Lab panels ── */
 .walkthrough,
+.attack-lab {
+  margin-top: 1rem;
+}
+
 .fail-lab {
   margin-top: 1rem;
   grid-column: 1 / -1;
