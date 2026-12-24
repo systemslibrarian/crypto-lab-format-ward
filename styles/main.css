@@ -1255,6 +1255,10 @@ textarea {
 .exhibit-strip-item[aria-selected="true"],
 .exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
 .exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+/* Between a phone and a desktop, nine in one row would cut "identification" at the cell edge. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .exhibit-strip > ol,
   .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
