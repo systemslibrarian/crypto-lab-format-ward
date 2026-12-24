@@ -93,7 +93,7 @@ removal of one format distinction, not anonymity against other metadata. Unique
 matches are claims only about the declared complete roster, not proof of identity
 in a real or incomplete population. No FF1 key recovery is claimed.
 
-Validation: 76 unit tests and 81 browser/accessibility tests, including desktop
+Validation: 76 unit tests and 82 browser/accessibility tests, including desktop
 and 380px scans of the padded, FF1, disclosure, retired, Challenge, and Further
 reading states in both palettes. Run
 `node tools/check-format-mutations.mjs` for successful-build assertion mutations
@@ -187,6 +187,13 @@ The research papers and specifications behind this lab: where each construction 
 - [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
+
+- [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — ECIES / RSA-OAEP / AES-256-GCM, hybrid encryption for the same data-protection space.
+- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM provides authenticated encryption. AES-CBC by itself provides confidentiality only.
+- [crypto-lab-envelope-kms](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) — AES key wrap and DEK/KEK key rotation for managing the keys FPE depends on.
+- [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — ChaCha20 stream encryption and nonce-reuse pitfalls.
 
 ---
 

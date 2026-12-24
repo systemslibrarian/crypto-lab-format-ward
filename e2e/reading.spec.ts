@@ -28,3 +28,13 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(section.locator('a[href="https://eprint.iacr.org/2026/993"]')).toHaveText('Official source (no DOI)');
   });
 }
+
+test('the old Further reading address still lands on the section, below the sticky header', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await assertThisLab(page, './#lecture-reading');
+  await expect(page).toHaveURL(/#further-reading$/);
+  const heading = page.locator('#further-reading').getByRole('heading', { name: 'Further reading' });
+  await expect(heading).toBeInViewport();
+  const header = (await page.locator('.cl-topbar').boundingBox())!;
+  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+});

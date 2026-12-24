@@ -1262,7 +1262,7 @@ textarea {
   .exhibit-strip > ol > li:last-child:nth-child(odd),
   .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-/* A strip link lands its exhibit just under the sticky site header. */
+/* A strip link, or a link to Further reading, lands just under the sticky site header. */
 #mode-scope,
 #codebook-attack,
 #start-here,
@@ -1271,7 +1271,8 @@ textarea {
 #failure-lab,
 #shape-leakage,
 #swap-or-not-contrast,
-#challenge { scroll-margin-top: 5rem; }
+#challenge,
+#further-reading { scroll-margin-top: 5rem; }
 
 /* ── The end of the page: Further reading, Related demos, the verse ──
    All three follow <main> inside .page-column, the content column. Further reading stays

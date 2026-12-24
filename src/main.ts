@@ -51,6 +51,18 @@ function installChallenge(): void {
 	window.addEventListener('hashchange', redirectLegacyChallengeHash);
 }
 
+/** Further reading had the address #lecture-reading before; shared links to it still land there.
+ * Runs after every exhibit is drawn, because they all sit above the section. */
+function installReadingRedirect(): void {
+	const redirectLegacyReadingHash = (): void => {
+		if (location.hash !== '#lecture-reading') return;
+		history.replaceState(null, '', '#further-reading');
+		document.getElementById('further-reading')?.scrollIntoView({ block: 'start' });
+	};
+	redirectLegacyReadingHash();
+	window.addEventListener('hashchange', redirectLegacyReadingHash);
+}
+
 /** While the page scrolls, the strip link of the exhibit being read carries aria-current="true",
  * which the strip underlines in the accent colour. */
 function installExhibitStrip(): void {
@@ -76,5 +88,6 @@ mountReidentification();
 mountSwapOrNotPanel();
 installChallenge();
 mountMrChallenge();
+installReadingRedirect();
 installExhibitStrip();
 installThemeToggle();
