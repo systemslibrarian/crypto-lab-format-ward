@@ -233,9 +233,9 @@ function validateDomain(radix: number, values: SymbolArray): void {
 export interface FF1RoundInternals {
   /** B (the right half) packed big-endian into b bytes, as fed to the round fn. */
   rightBytes: Uint8Array;
-  /** The AES-CBC-MAC output block R (the PRF output before length expansion). */
+  /** The 16-byte AES-CBC-MAC output R, which starts the byte string used to derive S. */
   macBlock: Uint8Array;
-  /** The d-byte keystream S, expanded from R, interpreted big-endian as Y. */
+  /** The first d bytes of R and any additional blocks, interpreted big-endian as Y. */
   sBytes: Uint8Array;
 }
 

@@ -662,6 +662,13 @@ function renderRoundZoom(round: FF1Round, radix: number): string {
   const bytesHex = groupHexBytes(bytesToHex(round.internals.rightBytes));
   const macHex = groupHexBytes(bytesToHex(round.internals.macBlock));
   const sHex = groupHexBytes(bytesToHex(round.internals.sBytes));
+  const d = round.internals.sBytes.length;
+  const blockLength = round.internals.macBlock.length;
+  const sDescription = d < blockLength
+    ? `Take the first ${d} bytes of R`
+    : d === blockLength
+      ? `Use all ${d} bytes of R`
+      : `Append AES blocks to R, then take the first ${d} bytes`;
   const yHex = round.y.toString(16);
   return `
     <ol class="pipeline" aria-label="How Y is derived at round index ${round.index}">
@@ -692,7 +699,7 @@ function renderRoundZoom(round: FF1Round, radix: number): string {
       <li class="pipe-step">
         <span class="pipe-num">4</span>
         <div class="pipe-body">
-          <span class="pipe-title">Expand R to d = ${round.internals.sBytes.length} bytes (S), read as the integer Y</span>
+          <span class="pipe-title">${sDescription} to form S, then read S as the integer Y</span>
           <code class="pipe-val">S = ${escapeHtml(sHex)}</code>
           <code class="pipe-val">Y = 0x${escapeHtml(yHex)}</code>
         </div>
@@ -1241,7 +1248,7 @@ ${EXHIBITS.map((exhibit, index) => `          <li><a class="exhibit-strip-item" 
             <dt>Domain</dt><dd>The set of all length-N strings over the alphabet. Domain size = radix<sup>N</sup>. For a fixed key and tweak, a smaller domain contains fewer values to test.</dd>
             <dt>Tweak</dt><dd>A public, per-context value that diversifies the output without being a secret. Changing the tweak can change the output for the same key and plaintext. Different tweaks can also produce the same ciphertext.</dd>
             <dt>Feistel network</dt><dd>Encryption structure that splits the input into two halves (A | B), applies a keyed round function, swaps, and repeats. Reversible by design.</dd>
-            <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. FF1 uses a CBC-MAC-based PRF and expands its output before the modular addition. FF3-1 applies AES to a different round input.</dd>
+            <dt>Round function</dt><dd>The keyed pseudorandom function applied each round. FF1 uses a CBC-MAC-based PRF, then takes the required number of bytes from its output block, adding AES blocks when more than 16 bytes are needed. FF3-1 applies AES to a different round input.</dd>
             <dt>Rounds</dt><dd>FF1 uses 10 rounds. FF3-1 uses 8 rounds with a 56-bit tweak split into two halves.</dd>
             <dt>AES-256</dt><dd>The 256-bit-key block cipher used inside the round function. WebCrypto provides the AES primitive used here.</dd>
             <dt>Equality leak</dt><dd>With the same algorithm, domain, key and tweak, identical plaintexts give identical ciphertexts. Repeated ciphertexts can expose how often values occur in that fixed context.</dd>
