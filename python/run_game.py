@@ -11,10 +11,11 @@
   random-perm    "Null control: an independent random permutation per tweak"
   swap-or-not    "Contrast: swap-or-not, 108 rounds"
 
-As on the page, your program runs in a separate Python process. It gets an
-`oracle` with one method, examples, and nothing else: the key, the target and
-the tweaks stay in this process. Your program may spend at most 4 seconds in one
-game (the time the game needs to answer examples() is not counted here).
+Your program runs in a separate Python process. The runner holds the game
+state and exposes the examples method. The selected Python file keeps your
+local account's file and network permissions. Run only your own or trusted
+Python files. Your program may spend at most 4 seconds in one game, excluding
+the time the game needs to answer examples().
 The first broken rule ends the game and the whole batch, even when your program
 catches the error, and it is never counted as a loss.
 """

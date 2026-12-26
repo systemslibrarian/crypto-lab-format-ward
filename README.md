@@ -137,8 +137,10 @@ FF3-1.
 The browser defaults to Python and retains JavaScript only as this lab's permitted
 comparison toggle. The downloadable `python/` kit contains the oracle,
 `run_game.py`, starters, worked solutions, shared fixtures, and tests. As on the
-page, `run_game.py` runs the student's program in a separate Python process that
-gets only `oracle.examples`, so the program cannot reach the game's key or target.
+page, the classroom interface exposes `oracle.examples`. In the native kit,
+`run_game.py` keeps the game state in a separate process from the student's
+program. The Python file you select runs with your local account's file and
+network permissions. Run only your own or trusted Python files.
 Install the maintained `cryptography` package for its AES implementation; the kit
 does not hand-roll AES.
 

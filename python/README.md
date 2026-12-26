@@ -54,8 +54,9 @@ L, new tweaks and new randomness for the cipher (a new key for FF3-1).
 
 ## Rules, as on the page
 
-- Your program runs in a separate Python process. Its `oracle` has one method,
-  `examples`, and nothing else; the game stays in the `run_game.py` process.
+- Your program runs in a separate Python process. The runner keeps the game
+  state and exposes the `examples` method through the classroom interface.
+  Your program keeps your local account's file and network permissions.
 - Your program may spend at most 4 seconds in one game. (On the page the time
   that the game needs to answer `examples()` counts too.)
 - Values travel as on the page: `bytearray` becomes `bytes`, and a whole number
