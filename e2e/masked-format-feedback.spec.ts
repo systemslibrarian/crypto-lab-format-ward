@@ -10,17 +10,18 @@ test('masked format explains invalid values and announces the current round trip
   const value = panel.getByLabel('Value', { exact: true });
   const run = panel.getByRole('button', { name: 'Encrypt + Decrypt' });
   const status = panel.getByRole('status');
+  const whitespaceHelp = 'Outer whitespace is ignored. The format check uses the digits and separators inside it.';
 
   await format.selectOption('phone');
   await run.press('Enter');
   await expect(value).toBeFocused();
   await expect(value).toHaveAttribute('aria-invalid', 'true');
-  await expect(value).toHaveAccessibleDescription('Phone must be in XXX-XXX-XXXX format.');
+  await expect(value).toHaveAccessibleDescription(`${whitespaceHelp} Phone must be in XXX-XXX-XXXX format.`);
   await expect(panel.locator('#mask-out')).toHaveText('-');
 
   await value.fill('012-345-6789');
   await expect(value).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(value).not.toHaveAttribute('aria-describedby');
+  await expect(value).toHaveAccessibleDescription(whitespaceHelp);
   // NIST FF1 Sample 7, with the telephone panel's separators added.
   await panel.getByLabel('AES-256 Key (hex)', { exact: true })
     .fill('2b7e151628aed2a6abf7158809cf4f3cef4359d8d580aa4f7f036d6f04fc6a94');
