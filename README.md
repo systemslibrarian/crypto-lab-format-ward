@@ -24,6 +24,9 @@ This demo is for learning what format-preserving encryption is, why it is struct
 
 The demo supports encrypt and decrypt flows and shows round-trip outputs so you can verify reversibility directly in the browser. The comparison panel shows FF1 and historical FF3-1 outputs side by side so you can check their lengths and alphabets. Each displayed time covers one encryption with the current inputs in this browser. A speed comparison requires repeated measurements under controlled conditions. The separate PAN panel reports Luhn checks for its ciphertexts. Exposed controls include AES-256 key generation, FF1 tweak fields, FF3-1 14-hex-character tweak fields, plaintext/format selectors, and custom alphabet input.
 
+The masked-format panel trims outer whitespace before checking an identifier.
+It preserves the positions of its internal hyphens and returns the trimmed value on decryption.
+
 The page opens with a **Scope** section that states the standardization status before any interactive panel: a dated timeline from SP 800-38G (2016) through the 2nd public draft of Rev. 1 (February 2025) that removes FF3 and FF3-1, an explanation of *why* small-domain ciphers are hard (finite codebook, weak Feistel halves, and the tweak schedule that Beyne's attack targets), and a "what to use instead" list.
 
 A progressive on-ramp and three teaching exhibits go further than the standard FPE black box:

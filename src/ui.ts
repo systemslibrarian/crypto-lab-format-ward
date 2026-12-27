@@ -412,17 +412,18 @@ function wirePanel2(): void {
     inputIds: ["mask-plain", "mask-format", "mask-key", "mask-tweak"],
     clearDerived: () => {
       valueField.removeAttribute("aria-invalid");
-      valueField.removeAttribute("aria-describedby");
+      valueField.setAttribute("aria-describedby", "mask-plain-help");
     },
     run: async (isCurrent) => {
       const format = (document.getElementById("mask-format") as HTMLSelectElement).value as MaskedFormat;
+      const raw = valueField.value;
       let parsed: ReturnType<typeof parseMaskedFormat>;
       try {
-        parsed = parseMaskedFormat(valueField.value, format);
+        parsed = parseMaskedFormat(raw, format);
       } catch (error) {
         setText("mask-status", (error as Error).message);
         valueField.setAttribute("aria-invalid", "true");
-        valueField.setAttribute("aria-describedby", "mask-status");
+        valueField.setAttribute("aria-describedby", "mask-plain-help mask-status");
         valueField.focus();
         return;
       }
@@ -439,7 +440,7 @@ function wirePanel2(): void {
         setText("mask-out", cipher);
         setText("mask-back", restored);
         setText("mask-status", restored === parsed.normalized
-          ? "Decryption restored the input digits and separators."
+          ? "Decryption restored the input digits and separators." + (raw === parsed.normalized ? "" : " Outer whitespace was ignored.")
           : "Decryption did not restore the input digits and separators.");
       } catch (error) {
         if (!isCurrent()) return;
@@ -1373,7 +1374,8 @@ ${EXHIBITS.map((exhibit, index) => `          <li><a class="exhibit-strip-item" 
           assess a different data protection design.</p>
           <div class="field">
             <label for="mask-plain">Value</label>
-            <input id="mask-plain" type="text" inputmode="text" autocomplete="off" value="123-45-6789" />
+            <input id="mask-plain" type="text" inputmode="text" autocomplete="off" aria-describedby="mask-plain-help" value="123-45-6789" />
+            <p class="hint" id="mask-plain-help">Outer whitespace is ignored. The format check uses the digits and separators inside it.</p>
           </div>
           <div class="field">
             <label for="mask-key">AES-256 Key (hex)</label>

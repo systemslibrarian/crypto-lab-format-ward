@@ -1,6 +1,30 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('masked format discloses ignored outer whitespace and preserves the internal separators', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const input = page.locator('#mask-plain');
+  const status = page.locator('#mask-status');
+  const run = page.locator('#mask-run');
+  await input.fill('  012-34-5678  ');
+  await run.press('Enter');
+  await expect(status).toContainText('Outer whitespace was ignored.');
+  await expect(input).toHaveValue('  012-34-5678  ');
+  await expect(input).toHaveAccessibleDescription(/Outer whitespace is ignored/);
+  await expect(page.locator('#mask-out')).toHaveText(/^\d{3}-\d{2}-\d{4}$/);
+  await expect(page.locator('#mask-back')).toHaveText('012-34-5678');
+
+  await input.fill('012 34-5678');
+  await expect(page.locator('#mask-back')).toHaveText('-');
+  await run.press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleDescription(/Outer whitespace is ignored.*SSN must be in/s);
+  const scan = await new AxeBuilder({ page }).include('article[aria-labelledby="panel2-heading"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('FF1 column addition keeps the correct round width, including leading zeros', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');
